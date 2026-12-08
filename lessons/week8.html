@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tech English Week 8</title>
+<style>
+/* Week 8 · Show What You Know.
+   Same layout as Week 1: a sticky console (clock + tabs sized by lesson minutes), one lesson part on screen at a time.
+   Self-contained: no external fonts, scripts or images. No data is stored or sent anywhere. */
+:root{
+  color-scheme:light;
+  --bg:#F3F6FC; --surface:#FFFFFF; --ink:#0E1B33; --muted:#52617D; --line:#D3DCEC; --soft:#E8EEF9;
+  --warm:#D8431F; --on-warm:#FFFFFF;
+  --words:#2457E6; --on-words:#FFFFFF;
+  --read:#137A55; --on-read:#FFFFFF;
+  --build:#6A4AE0; --on-build:#FFFFFF;
+  --wrap:#F0A400; --on-wrap:#1A1300;
+  --plan:#3B4A66; --on-plan:#FFFFFF;
+  --now:#D8431F; --on-now:#FFFFFF;
+  --ok:#137A55; --bad:#C23B22;
+  --display:'Trebuchet MS','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --body:'Segoe UI','Helvetica Neue',Arial,system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#0B1426; --surface:#142239; --ink:#EAF0FF; --muted:#9DABC8; --line:#2A3B5B; --soft:#1B2C47;
+    --warm:#FF7C5C; --on-warm:#1B0A04;
+    --words:#82A4FF; --on-words:#071230;
+    --read:#3FD59B; --on-read:#04170F;
+    --build:#AA94FF; --on-build:#130A33;
+    --wrap:#FFC443; --on-wrap:#1A1300;
+    --plan:#9DABC8; --on-plan:#0B1426;
+    --now:#FF7C5C; --on-now:#1B0A04;
+    --ok:#3FD59B; --bad:#FF8A72;
+  }
+}
+body[data-phase="warm-up"]{--now:var(--warm);--on-now:var(--on-warm)}
+body[data-phase="words"]{--now:var(--words);--on-now:var(--on-words)}
+body[data-phase="reading"]{--now:var(--read);--on-now:var(--on-read)}
+body[data-phase="build"]{--now:var(--build);--on-now:var(--on-build)}
+body[data-phase="wrap-up"]{--now:var(--wrap);--on-now:var(--on-wrap)}
+body[data-phase="plan"]{--now:var(--plan);--on-now:var(--on-plan)}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font:18px/1.5 var(--body)}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding-block:10px 8px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none;width:34px;height:34px}
+.brand div{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.b1{font:600 17px var(--display)}
+.b2{font-size:14px;color:var(--muted)}
+.draft{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1.5px dashed var(--muted);color:var(--muted);border-radius:6px;padding:2px 7px}
+.clock{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.clk-txt{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;margin-right:4px}
+#clk{font:500 34px var(--mono);font-variant-numeric:tabular-nums}
+#clk-label{font-size:13px;color:var(--muted)}
+.clock.up #clk{animation:pulse .5s 6}
+@keyframes pulse{50%{color:var(--bad);transform:scale(1.12)}}
+.btn{font:600 17px var(--display);background:var(--c,var(--now));color:var(--on,var(--on-now));border:2px solid var(--c,var(--now));border-radius:12px;padding:8px 16px;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{font-size:15px;padding:5px 12px;border-radius:10px}
+.tabs{display:flex;gap:4px;padding-bottom:10px}
+.tab{flex:var(--m) 1 64px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:5px 2px 6px;border-radius:10px;background:var(--soft);border-top:5px solid var(--c);color:var(--ink);text-decoration:none;line-height:1.15;text-align:center}
+.tab b{font:600 18px var(--display)}
+.tab span{font-size:13px;overflow-wrap:anywhere}
+.tab.on{background:var(--c);color:var(--on)}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--now);transition:width .25s linear}
+
+/* phase */
+main{padding-block:8px 56px}
+.phase-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px;padding-block:22px 18px}
+.phase-head > div{min-width:0}
+.kicker{display:inline-block;font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--c);color:var(--on);border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.phase-head h1{font-size:clamp(32px,5vw,48px)}
+.goal{color:var(--muted);margin-top:8px;max-width:60ch}
+.agenda{display:flex;flex-wrap:wrap;gap:8px}
+.chipbtn{font-size:15px;border:2px solid var(--c);background:transparent;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.chipbtn:hover{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.card > h2{font-size:24px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:grid;gap:20px;min-width:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--line);background:transparent;border-radius:999px;padding:5px 14px;cursor:pointer;font-size:16px;line-height:1.2;text-align:left}
+.seg button small{display:block;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--c);border-color:var(--c);color:var(--on)}
+.seg button.on small{color:inherit;opacity:.85}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+
+/* feedback + choices (used by every question) */
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{border:2px solid var(--line);background:transparent;border-radius:10px;padding:6px 14px;font-size:19px;cursor:pointer;text-align:left}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,transparent)}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.opts button:disabled{cursor:default}
+.fb{font-weight:700;font-size:18px;min-height:1.5em;margin-top:8px}
+.fb.good{color:var(--ok)}
+.fb.try{color:var(--bad)}
+
+/* warm-up */
+.warm-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+.stage{display:flex;flex-direction:column;gap:18px;min-height:380px}
+.rpanel{display:flex;flex-direction:column;gap:16px;flex:1}
+.say{font:600 clamp(30px,5vw,58px)/1.12 var(--display);text-wrap:balance}
+.word-chip{align-self:flex-start;font:500 20px var(--mono);background:var(--soft);border-radius:10px;padding:4px 14px}
+.hint{color:var(--muted);font-size:20px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--c)}
+.tag{align-self:flex-start;font:500 18px var(--mono);border-radius:999px;padding:4px 16px;border:2px dashed var(--line);color:var(--muted)}
+.tag.on{border:2px solid var(--c);background:var(--c);color:var(--on)}
+.clues{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.clues li{font:500 clamp(22px,3.4vw,32px)/1.2 var(--display);border-radius:12px;padding:10px 16px;background:var(--soft)}
+.clues li.lock{background:transparent;border:2px dashed var(--line);color:var(--muted);font-size:20px}
+.answer-box{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.lockbox{display:grid;gap:12px;justify-items:start;padding:18px;border:2px dashed var(--line);border-radius:14px}
+.stars h2{font-size:24px;margin-bottom:6px}
+.team{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.team input{flex:1;min-width:0;font:600 18px var(--display);background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:7px 10px}
+.team input::placeholder{color:var(--muted);font-weight:400}
+.team output{font:500 24px var(--mono);min-width:2ch;text-align:center}
+.team button{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:transparent;font:600 22px var(--display);cursor:pointer;padding:0}
+.team button.plus{background:var(--c);border-color:var(--c);color:var(--on)}
+.pips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.pip{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.pip.on{background:var(--wrap);border-color:var(--wrap)}
+.starmsg{font-weight:700}
+
+/* words */
+.wordbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:18px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.wc{display:flex;flex-direction:column;gap:8px;min-width:0}
+.faces{position:relative;display:grid;perspective:900px;min-height:270px}
+.face{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:14px;border:2px solid var(--line);background:var(--surface);border-radius:16px;backface-visibility:hidden;transition:transform .45s;cursor:pointer;min-width:0}
+.face.back{transform:rotateY(180deg);border-color:var(--c);justify-content:center}
+.wc.flipped .front{transform:rotateY(-180deg)}
+.wc.flipped .back{transform:rotateY(0)}
+.wc.missing .face{visibility:hidden}
+.wc.missing .faces::after{content:"?";grid-area:1/1;display:grid;place-items:center;font:700 80px var(--display);color:var(--c);border:3px dashed var(--c);border-radius:16px}
+.ic{width:86px;height:86px;flex:none}
+.ic *{stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ic .fill{fill:var(--c)}
+.ic .fillsoft{fill:var(--soft)}
+.ic text{fill:var(--ink);stroke:none;font-family:var(--mono);font-weight:500}
+.word{font:600 30px/1.1 var(--display);overflow-wrap:anywhere;transition:all .2s}
+.pos{font:500 13px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ex{font-size:21px;line-height:1.3;text-wrap:balance}
+.yourturn{font-size:17px;background:var(--soft);border-radius:10px;padding:8px 10px;width:100%}
+.yourturn b{display:block;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.careful{font-size:15px;color:var(--bad);font-weight:700}
+.wc-actions{display:flex;gap:6px;justify-content:center}
+.wgrid[data-voice="whisper"] .word{font-size:23px;font-weight:400;opacity:.55;letter-spacing:.03em}
+.wgrid[data-voice="robot"] .word{font-family:var(--mono);font-weight:500;font-size:23px;text-transform:uppercase;letter-spacing:.1em}
+.wgrid[data-voice="giant"] .word{font-size:36px;font-weight:700}
+.gapq{font:600 clamp(24px,3.6vw,36px)/1.25 var(--display);margin:6px 0 14px}
+
+.wk{margin-bottom:0}
+textarea.wr{width:100%;min-height:130px;font:inherit;font-size:20px;line-height:1.4;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);resize:vertical}
+.wcount{font:500 15px var(--mono);margin:8px 0}
+.wcount.good{color:var(--ok);font-weight:700}
+.presenters{display:grid;gap:10px}
+.presenters .btn{justify-content:flex-start;text-align:left}
+/* reading */
+.read-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.text{display:grid;gap:14px}
+.text h2{font-size:34px;margin-bottom:4px}
+#reading-text{display:grid;gap:14px;max-width:64ch}
+#reading-text p{font-size:22px;line-height:1.6}
+mark.tw,mark.nw,mark.ow{background:none;color:inherit}
+.hl-on mark.tw{background:color-mix(in srgb,var(--c) 26%,transparent);border-radius:5px;padding:0 3px}
+.ow-on mark.ow{background:color-mix(in srgb,var(--warm) 32%,transparent);border-radius:5px;padding:0 3px;font-weight:700}
+.nw-on mark.nw{background:color-mix(in srgb,var(--warm) 32%,transparent);border-radius:5px;padding:0 3px;font-weight:700}
+.gl{text-decoration:underline dotted;text-underline-offset:5px}
+.minibtns{display:flex;flex-wrap:wrap;gap:8px}
+.toggle[aria-pressed="true"]{background:var(--c);color:var(--on);border-color:var(--c)}
+.gloss{display:grid;gap:12px}
+.gl-item{display:flex;gap:12px;align-items:center}
+.gl-item .ic{width:62px;height:62px}
+.gl-item b{font:600 20px var(--display)}
+.gl-item p{font-size:17px;line-height:1.3}
+.qhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.qhead h2{margin:0}
+.qlist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.q .qt{font-size:21px;line-height:1.35}
+.q .qn{font:600 20px var(--display);color:var(--muted);margin-right:8px}
+.ans{background:color-mix(in srgb,var(--c) 16%,transparent);border-radius:8px;padding:8px 12px;font-weight:700}
+.frame{font:500 19px/1.7 var(--mono);background:var(--soft);border-radius:12px;padding:12px 16px}
+.ord{display:grid;gap:8px;margin:12px 0}
+.ord button{border:2px solid var(--line);background:transparent;border-radius:12px;padding:10px 14px;font-size:19px;text-align:left;cursor:pointer}
+.ord button:disabled{opacity:.3;cursor:default}
+.slots{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.slots li{display:flex;gap:10px;align-items:center;border:2px dashed var(--line);border-radius:12px;padding:8px 12px;min-height:46px;font-size:19px}
+.slots li b{font:600 18px var(--display);color:var(--muted);min-width:5.5ch}
+.slots li.done{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.slots li.done b{color:var(--ink)}
+.progsteps{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.progsteps button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-size:21px;cursor:pointer}
+.progsteps button:hover:not(:disabled){border-color:var(--c)}
+.progsteps button:disabled{cursor:default}
+.progsteps .n{font:600 18px var(--display);color:var(--muted);min-width:2ch}
+.progsteps button.bug{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.progsteps button.fixed{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.goalbar{font:600 clamp(22px,3.2vw,30px) var(--display);margin-bottom:6px}
+
+/* build */
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.step{display:flex;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px}
+.mins{flex:none;width:62px;text-align:center;background:var(--c);color:var(--on);border-radius:10px;padding:6px 0;line-height:1}
+.mins b{display:block;font:600 28px var(--display)}
+.mins small{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.step div{flex:1;min-width:0}
+.step h3{font-size:20px;margin-bottom:2px}
+.step p{font-size:17px;line-height:1.35}
+.fld{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);gap:6px 10px;align-items:center;margin-bottom:8px}
+.fld label{font:500 15px var(--mono);color:var(--muted);text-align:right}
+.fld input{font:inherit;font-size:18px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:7px 10px;width:100%;min-width:0}
+.vbox{display:grid;gap:8px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+.vbox h3{font-size:20px}
+pre.out{font:400 15.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:12px;margin:0}
+.safecheck{font-size:16px;font-weight:700}
+.safecheck.warn{color:var(--bad)}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;font-size:19px;cursor:pointer}
+.checks input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--c);flex:none}
+.phrases{display:flex;flex-wrap:wrap;gap:8px}
+.phrases span{background:var(--soft);border-radius:10px;padding:5px 12px;font-size:18px}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.rules li{font-size:19px;line-height:1.3}
+.rules em{display:block;font-size:15px;color:var(--muted)}
+.challenge{border:2px dashed var(--c);border-radius:14px;padding:14px 16px}
+.challenge b{font:600 20px var(--display)}
+
+/* wrap-up */
+.spin{display:grid;gap:14px;justify-items:start}
+.bigword{font:700 clamp(48px,9vw,96px)/1 var(--display);min-height:1.1em}
+.frames{display:grid;gap:6px;font:500 22px var(--mono)}
+.recap{font-size:20px}
+
+/* teacher plan (hidden unless opened) */
+.tscroll{overflow-x:auto}
+.ptab{width:100%;border-collapse:collapse;font-size:17px;line-height:1.4}
+.ptab th,.ptab td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+.ptab th{font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ptab td:first-child{font:500 16px var(--mono);white-space:nowrap}
+.ptab tr.grp td{background:color-mix(in srgb,var(--g) 20%,transparent);font:600 19px var(--display);border-top:3px solid var(--g)}
+
+footer{padding-block:20px 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer a{color:var(--muted)}
+
+@media (max-width:860px){
+  .warm-grid,.read-grid,.grid2{grid-template-columns:minmax(0,1fr)}
+  .clk-txt{align-items:flex-start}
+  .stage{min-height:0}
+}
+@media (max-width:520px){
+  body{font-size:17px}
+  .fld{grid-template-columns:minmax(0,1fr)}
+  .fld label{text-align:left}
+  #reading-text p{font-size:20px}
+  .wgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .face{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--now)"/><path d="M22 6 11 23h8l-2 11 12-18h-8z" fill="var(--on-now)"/></svg>
+        <div><span class="b1">TechSpark Tech English</span><span class="b2">Week 8 · Show What You Know</span></div>
+        <span class="draft" title="Draft for founder review">Draft</span>
+      </div>
+      <div class="clock" id="clock">
+        <div class="clk-txt"><span id="clk">15:00</span><span id="clk-label">Warm-up</span></div>
+        <button class="btn" id="clk-go" type="button">Start</button>
+        <button class="btn ghost" id="clk-reset" type="button">Reset</button>
+        <button class="btn ghost" id="clk-plus" type="button">+1 min</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Lesson parts">
+      <a class="tab" data-phase="warm-up" href="#warm-up" style="--m:15;--c:var(--warm);--on:var(--on-warm)"><b>15</b><span>Warm-up</span></a>
+      <a class="tab" data-phase="words" href="#words" style="--m:20;--c:var(--words);--on:var(--on-words)"><b>20</b><span>Words</span></a>
+      <a class="tab" data-phase="reading" href="#reading" style="--m:25;--c:var(--read);--on:var(--on-read)"><b>25</b><span>Reading</span></a>
+      <a class="tab" data-phase="build" href="#build" style="--m:15;--c:var(--build);--on:var(--on-build)"><b>15</b><span>Build</span></a>
+      <a class="tab" data-phase="wrap-up" href="#wrap-up" style="--m:15;--c:var(--wrap);--on:var(--on-wrap)"><b>15</b><span>Share</span></a>
+      <a class="tab" id="tab-plan" data-phase="plan" href="#plan" hidden style="--m:10;--c:var(--plan);--on:var(--on-plan)"><b>90</b><span>Plan</span></a>
+    </nav>
+  </div>
+  <div class="prog" id="prog"><i></i></div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ WARM-UP ============ -->
+<section class="phase" id="p-warm-up" data-phase="warm-up" data-min="15" data-name="Warm-up" style="--c:var(--warm);--on:var(--on-warm)">
+  <div class="phase-head">
+    <div>
+      <span class="kicker">0–15 min · Warm-up</span>
+      <h1>Review Race</h1>
+      <p class="goal">Say words from weeks 1–7. Find the odd word. The whole class wins stars together. Get 12 stars to open the Mystery Word!</p>
+    </div>
+    <div class="agenda">
+      <button class="chipbtn" type="button" data-t="360" data-l="Round 1">Round 1 · 6 min</button>
+      <button class="chipbtn" type="button" data-t="300" data-l="Round 2">Round 2 · 5 min</button>
+      <button class="chipbtn" type="button" data-t="240" data-l="Round 3">Round 3 · 4 min</button>
+    </div>
+  </div>
+
+  <div class="warm-grid">
+    <div class="card stage">
+      <div class="seg" id="rounds">
+        <button type="button" class="on" data-r="1" aria-pressed="true">Round 1<small>Say it fast</small></button>
+        <button type="button" data-r="2" aria-pressed="false">Round 2<small>Odd one out</small></button>
+        <button type="button" data-r="3" aria-pressed="false">Round 3<small>Mystery Word</small></button>
+      </div>
+
+      <div class="rpanel" data-r="1">
+        <p class="say" id="r1-text" style="font-size:clamp(24px,3.6vw,40px)"></p>
+        <p class="word-chip" id="r1-word"></p>
+        <p class="hint" id="r1-hint"></p>
+        <p class="fb good" id="r1-words" hidden style="font-size:22px"></p>
+        <div class="dots" id="r1-dots" aria-hidden="true"></div>
+        <div class="ctrls">
+          <button class="btn ghost" type="button" id="r1-prev">Back</button>
+          <button class="btn" type="button" id="r1-next">Next week</button>
+          <button class="btn ghost" type="button" data-t="20" data-l="Say it fast!">20 seconds</button>
+          <button class="btn ghost sm" type="button" id="r1-show">Teacher: show the words</button>
+        </div>
+      </div>
+
+      <div class="rpanel" data-r="2" hidden>
+        <p class="goalbar" id="r2-goal"></p>
+        <ul class="clues" id="r2-steps"></ul>
+        <p class="fb good" id="r2-ans" hidden style="font-size:24px"></p>
+        <div class="ctrls">
+          <button class="btn" type="button" id="r2-next">Next set</button>
+          <button class="btn ghost sm" type="button" id="r2-show">Show the odd word</button>
+          <span class="muted mono" id="r2-count"></span>
+        </div>
+        <p class="muted">Say the odd word. Then say why: “It is not a ___ word.”</p>
+      </div>
+
+      <div class="rpanel" data-r="3" hidden>
+        <div class="lockbox" id="r3-lock">
+          <p class="say" style="font-size:clamp(24px,3.4vw,36px)">Mystery Word is locked.</p>
+          <p class="hint">The class needs 12 stars. <span id="r3-need"></span></p>
+          <button class="btn ghost sm" type="button" id="r3-force">Teacher: open it now</button>
+        </div>
+        <div id="r3-body" hidden>
+          <ul class="clues" id="clues"></ul>
+          <div class="ctrls" style="margin-top:14px">
+            <button class="btn" type="button" id="r3-next">Next clue</button>
+            <button class="btn ghost sm" type="button" id="r3-show">Teacher: show the answer</button>
+          </div>
+          <p class="hint" style="margin-top:16px">What is the Mystery Word? Choose one.</p>
+          <div id="r3-guess"></div>
+          <div class="answer-box" id="r3-ans" hidden style="margin-top:16px">
+            <svg viewBox="0 0 64 64" class="ic" aria-hidden="true" style="width:120px;height:120px"><rect x="12" y="28" width="40" height="28" rx="6" class="fillsoft"/><path d="M20 28v-8a12 12 0 0 1 24 0v8"/><circle cx="32" cy="42" r="4" class="fill"/></svg>
+            <div>
+              <p class="say" style="font-size:clamp(28px,4vw,44px)">It is a password!</p>
+              <p class="hint">Today we show what we know. We finish our apps and share them.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="card stars" aria-label="Class stars">
+      <h2>Class stars</h2>
+      <p class="muted" style="font-size:16px">Right answer or right move? Add a star for that student. Names are not saved.</p>
+      <div id="teams"></div>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <p class="starmsg" id="starmsg"></p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ WORDS ============ -->
+<section class="phase" id="p-words" data-phase="words" data-min="20" data-name="Words" style="--c:var(--words);--on:var(--on-words)" hidden>
+  <div class="phase-head">
+    <div>
+      <span class="kicker">15–35 min · Review weeks 1–7</span>
+      <h1>Review: 70 Words</h1>
+      <p class="goal">Pick a week. Say the words. Flip a card for a sentence and your turn. Then play the games.</p>
+    </div>
+    <div class="agenda">
+      <button class="chipbtn" type="button" data-t="300" data-l="Say the words">Say it · 5 min</button>
+      <button class="chipbtn" type="button" data-t="300" data-l="Missing card">Missing card · 5 min</button>
+      <button class="chipbtn" type="button" data-t="180" data-l="Your turn">Your turn · 3 min</button>
+      <button class="chipbtn" type="button" data-t="360" data-l="Fill the gap">Fill the gap · 6 min</button>
+      <button class="chipbtn" type="button" data-t="60" data-l="Draw 3 pictures">Draw it · 1 min</button>
+    </div>
+  </div>
+  <div class="wordbar">
+    <div class="seg wk" id="weeks" aria-label="Pick a week">
+      <button type="button" class="on" data-k="0">Week 1</button>
+      <button type="button" data-k="1">Week 2</button>
+      <button type="button" data-k="2">Week 3</button>
+      <button type="button" data-k="3">Week 4</button>
+      <button type="button" data-k="4">Week 5</button>
+      <button type="button" data-k="5">Week 6</button>
+      <button type="button" data-k="6">Week 7</button>
+    </div>
+    <div class="seg" id="voices" aria-label="Say it in a voice">
+      <button type="button" class="on" data-v="normal">Normal voice</button>
+      <button type="button" data-v="whisper">Whisper</button>
+      <button type="button" data-v="robot">Robot</button>
+      <button type="button" data-v="giant">Giant</button>
+    </div>
+    <div class="ctrls">
+      <button class="btn" type="button" id="hide-card">Hide a card</button>
+      <button class="btn ghost" type="button" id="flip-all">Flip all</button>
+    </div>
+  </div>
+  <div class="card" id="missing-box" hidden style="margin-bottom:16px">
+    <p class="gapq" style="margin-top:0">Which card is missing?</p>
+    <div id="missing-choice"></div>
+  </div>
+  <div class="wgrid" id="wgrid" data-voice="normal"></div>
+  <p class="muted" style="margin-top:16px">Draw time: pick your 3 favorite words and draw them. Hold your drawings up to the camera!</p>
+
+  <div class="card" style="margin-top:20px">
+    <div class="qhead"><h2>Fill the gap</h2><span class="muted mono" id="gap-n"></span></div>
+    <p class="gapq" id="gap-q"></p>
+    <div id="gap-choice"></div>
+    <div class="ctrls" style="margin-top:12px">
+      <button class="btn" type="button" id="gap-next" hidden>Next</button>
+      <button class="btn ghost sm" type="button" id="gap-reset" hidden>Play again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ READING ============ -->
+<section class="phase" id="p-reading" data-phase="reading" data-min="25" data-name="Reading" style="--c:var(--read);--on:var(--on-read)" hidden>
+  <div class="phase-head">
+    <div>
+      <span class="kicker">35–60 min · Read for details</span>
+      <h1>Five Little Apps</h1>
+      <p class="goal">Read each app description. Look for details: the name, what the page shows, and what happens when you click. Then write 40 words about your own app.</p>
+    </div>
+    <div class="agenda">
+      <button class="chipbtn" type="button" data-t="120" data-l="Look at the title">Look · 2 min</button>
+      <button class="chipbtn" type="button" data-t="360" data-l="Read together">Read together · 6 min</button>
+      <button class="chipbtn" type="button" data-t="240" data-l="Which app?">Which app? · 4 min</button>
+      <button class="chipbtn" type="button" data-t="240" data-l="Questions">Questions · 4 min</button>
+      <button class="chipbtn" type="button" data-t="360" data-l="Write 40 words">Write 40 words · 6 min</button>
+      <button class="chipbtn" type="button" data-t="180" data-l="Swap and read">Swap and read · 3 min</button>
+    </div>
+  </div>
+
+  <div class="read-grid">
+    <article class="card text" id="reading-card">
+      <h2>Five Little Apps</h2>
+      <div id="reading-text">
+        <p><span>Robo Walk is a page about a pretend robot. The robot is on the left and a door is on the right. When you click the Go button, the robot walks three steps to the door. The page has blue letters.</span></p>
+        <p><span>Star Quiz is a quiz game about animals. It shows one question and two buttons, True and False. When you click the right button, the game says Right! and adds one point. The score box is in the top corner.</span></p>
+        <p><span>Safe Pass is a game about passwords. The page shows a pretend password. You click Safe or Not safe. If you are right, a green lock shows. If you are wrong, the game says Try again. The letters are yellow.</span></p>
+        <p><span>Scam Spotter shows a pretend message with warning words. When you click the red button, the warning words turn red. There is also a Reset button. The page has a white background and a small robot helper on the right.</span></p>
+        <p><span>Tablet Helper is a how-to page. It shows three steps: tap the icon, open the app and close the app. When you click the Next step button, the page also shows the next step. The text is big and green.</span></p>
+      </div>
+    </article>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Reading tools</h2>
+        <div class="minibtns">
+          <button class="btn ghost sm toggle" type="button" id="hl-btn" aria-pressed="false">Show words you know</button>
+          <button class="btn ghost sm toggle" type="button" id="ow-btn" aria-pressed="false">Show the app names</button>
+          <button class="btn ghost sm toggle" type="button" id="nw-btn" aria-pressed="false">Show the new words</button>
+        </div>
+        <p class="muted" style="margin-top:12px;font-size:16px">Read first. Use the buttons when you finish.</p>
+        <div class="frame" style="margin-top:14px">What is this text about?</div>
+        <div class="ctrls" style="margin-top:10px">
+          <button class="btn ghost sm" type="button" data-reveal="main">Show the main idea</button>
+        </div>
+        <p class="ans" id="main" hidden style="margin-top:10px">Five pretend apps. Each description says the name, what the page shows and what happens when you click.</p>
+      </div>
+
+      <div class="card" id="wa-card">
+        <h2>Which app?</h2>
+        <p class="muted" style="font-size:16px">Find the detail in the text. Choose the app.</p>
+        <ol class="qlist" id="wa-list"></ol>
+      </div>
+
+      <div class="card">
+        <h2>New words</h2>
+        <div class="gloss">
+          <div class="gl-item">
+            <svg viewBox="0 0 64 64" class="ic" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="4" class="fillsoft"/><rect x="38" y="8" width="18" height="18" class="fill"/></svg>
+            <div><b>corner</b><p>The place where two sides meet.</p></div>
+          </div>
+          <div class="gl-item">
+            <svg viewBox="0 0 64 64" class="ic" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="5" class="fillsoft"/><circle cx="32" cy="32" r="9" class="fill"/></svg>
+            <div><b>background</b><p>The color or picture behind things on a page.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="qhead">
+      <h2>Questions</h2>
+      <button class="btn ghost sm" type="button" id="all-ans">Show all answers</button>
+    </div>
+    <ol class="qlist" id="qlist"></ol>
+  </div>
+
+  <div class="card" style="margin-top:20px" id="write-card">
+    <h2>Write 40 words about your app</h2>
+    <p class="muted" style="font-size:16px">Use pretend things only. No real names, emails, phone numbers or links. Your words stay on this page. Then swap with your partner.</p>
+    <div class="frame" style="margin-bottom:12px">___ is a ___. It shows ___. When you click ___, it ___. The page has ___.</div>
+    <textarea class="wr" id="wr" maxlength="400" aria-label="My 40 words" spellcheck="false"></textarea>
+    <p class="wcount" id="wcount">0 words. Aim for 35 to 45.</p>
+    <p class="safecheck" id="wsafe"></p>
+    <h3 style="font-size:20px;margin:16px 0 8px">Swap and read. Ask your partner:</h3>
+    <ul class="checks">
+      <li><label><span>What is the app called?</span></label></li>
+      <li><label><span>What does the page show?</span></label></li>
+      <li><label><span>What happens when you click?</span></label></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ BUILD ============ -->
+<section class="phase" id="p-build" data-phase="build" data-min="15" data-name="Build" style="--c:var(--build);--on:var(--on-build)" hidden>
+  <div class="phase-head">
+    <div>
+      <span class="kicker">60–75 min · Vibe coding</span>
+      <h1>Finish My App</h1>
+      <p class="goal">Work with your partner. Open your app from the last weeks. Test it, fix one mistake, make it better and save it. Then get ready to show it. Your teacher types your prompt.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="stack">
+      <div class="card">
+        <h2>Our steps</h2>
+        <ol class="steps">
+          <li class="step"><div class="mins"><b>2</b><small>min</small></div><div><h3>Choose</h3><p>Pick the app you want to show. Read your prompt log.</p></div><button class="btn sm" type="button" data-t="120" data-l="Choose">Start</button></li>
+          <li class="step"><div class="mins"><b>4</b><small>min</small></div><div><h3>Test and check</h3><p>Click every button in the preview. Use the checklist.</p></div><button class="btn sm" type="button" data-t="240" data-l="Test and check">Start</button></li>
+          <li class="step"><div class="mins"><b>6</b><small>min</small></div><div><h3>Fix and save</h3><p>Fix one mistake or add one thing. Use the frames. Your teacher types the prompt in the AI helper (<span class="toolname">ChatGPT</span>) and saves the final app.</p></div><button class="btn sm" type="button" data-t="360" data-l="Fix and save">Start</button></li>
+          <li class="step"><div class="mins"><b>3</b><small>min</small></div><div><h3>Get ready</h3><p>Say your 60-second talk to your partner.</p></div><button class="btn sm" type="button" data-t="180" data-l="Get ready">Start</button></li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>Check my app</h2>
+        <ul class="checks" id="checks">
+          <li><label><input type="checkbox" id="ck1"><span>My app opens in the preview.</span></label></li>
+          <li><label><input type="checkbox" id="ck2"><span>The buttons work.</span></label></li>
+          <li><label><input type="checkbox" id="ck3"><span>I fixed one mistake.</span></label></li>
+          <li><label><input type="checkbox" id="ck4"><span>I checked it with my partner or a grown-up.</span></label></li>
+        </ul>
+        <p class="muted mono" id="ckcount" style="margin-top:10px;font-size:15px">0 of 4 checked</p>
+        <div class="frame" style="margin-top:14px">What is the one mistake? How did you fix it?</div>
+        <h3 style="font-size:20px;margin:16px 0 8px">If something is wrong, say:</h3>
+        <div class="phrases">
+          <span>The button doesn’t work.</span>
+          <span>There is a bug.</span>
+          <span>Please fix it.</span>
+          <span>I checked it with my partner.</span>
+          <span>Please add more detail.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Our prompt</h2>
+        <div class="seg" id="groups" style="margin-bottom:14px">
+          <button type="button" class="on" data-g="0">Pixel</button>
+          <button type="button" data-g="1">Spark</button>
+          <button type="button" data-g="2">Byte</button>
+        </div>
+        <p class="muted" style="font-size:16px;margin-bottom:12px">These are examples. Change the words to make your own. Use pretend things. No real names, emails, phone numbers, links, photos or voices.</p>
+
+        <div class="vbox">
+          <h3>Add one thing</h3>
+          <div class="fld"><label for="v2a">Add a</label><input id="v2a" maxlength="40" autocomplete="off"></div>
+          <div class="fld"><label for="v2b">When I click</label><input id="v2b" maxlength="60" autocomplete="off"></div>
+          <div class="fld"><label for="v2c">it</label><input id="v2c" maxlength="100" autocomplete="off"></div>
+          <pre class="out" id="out2"></pre>
+          <div class="ctrls"><button class="btn sm" type="button" data-copy="out2">Copy</button><span class="safecheck" id="safe2"></span></div>
+        </div>
+
+        <div class="vbox" style="margin-top:18px">
+          <h3>Fix one mistake</h3>
+          <div class="fld"><label for="v3a">Change the</label><input id="v3a" maxlength="40" autocomplete="off"></div>
+          <div class="fld"><label for="v3b">so it</label><input id="v3b" maxlength="100" autocomplete="off"></div>
+          <pre class="out" id="out3"></pre>
+          <div class="ctrls"><button class="btn sm" type="button" data-copy="out3">Copy</button><span class="safecheck" id="safe3"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Stay safe</h2>
+        <ul class="rules">
+          <li>Never use your own photo or your own voice. Never say or type a real name, email, phone number, password or address. Use pretend things.<em>Không dùng ảnh hay giọng nói thật của mình. Không nói hay gõ tên, email, số điện thoại, mật khẩu, địa chỉ thật. Chỉ dùng thứ giả.</em></li>
+          <li>Look at the page in the preview only. Do not tap any link. Do not download or open any file.<em>Chỉ xem trong bản xem trước. Không bấm liên kết. Không tải hay mở tệp nào.</em></li>
+          <li>Check every fact in a second source. If something looks strange, stop and tell a grown-up.<em>Kiểm tra mọi dữ kiện ở nguồn thứ hai. Thấy lạ thì dừng lại, báo người lớn.</em></li>
+        </ul>
+      </div>
+
+      <div class="challenge">
+        <b>Fast pair challenge</b>
+        <p style="margin-top:6px;font-size:18px">Write 3 more words for your talk: “The hardest bug was ___.”</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WRAP-UP ============ -->
+<section class="phase" id="p-wrap-up" data-phase="wrap-up" data-min="15" data-name="Share" style="--c:var(--wrap);--on:var(--on-wrap)" hidden>
+  <div class="phase-head">
+    <div>
+      <span class="kicker">75–90 min · Share with grown-ups</span>
+      <h1>My 60-Second Talk</h1>
+      <p class="goal">Show your app to the grown-ups. Say what it is, what it does, and how you checked it. Each pair has 60 seconds.</p>
+    </div>
+    <div class="agenda">
+      <button class="chipbtn" type="button" data-t="120" data-l="Welcome">Welcome · 2 min</button>
+      <button class="chipbtn" type="button" data-t="600" data-l="Talks">Talks · 10 min</button>
+      <button class="chipbtn" type="button" data-t="180" data-l="Thank you">Thank you · 3 min</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="card">
+        <h2>Talk frame</h2>
+        <ol class="qlist">
+          <li class="q"><p class="qt"><span class="qn">1</span>Hello! My app is called ___.</p></li>
+          <li class="q"><p class="qt"><span class="qn">2</span>It shows ___.</p></li>
+          <li class="q"><p class="qt"><span class="qn">3</span>When I click ___, it ___.</p></li>
+          <li class="q"><p class="qt"><span class="qn">4</span>There was a bug. I fixed it: ___.</p></li>
+          <li class="q"><p class="qt"><span class="qn">5</span>I checked it with ___. Thank you!</p></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Questions for grown-ups</h2>
+        <ul class="rules">
+          <li>What does the app do?</li>
+          <li>What was the hardest bug?</li>
+          <li>How did you check it?</li>
+        </ul>
+        <p class="muted" style="margin-top:10px;font-size:16px">Please ask one question after each talk. Thank you!</p>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h2>Presenters</h2>
+        <p class="muted" style="font-size:16px">Press a name to start 60 seconds.</p>
+        <div class="presenters" id="presenters"></div>
+      </div>
+      <div class="card">
+        <h2>Today’s stars</h2>
+        <p class="recap" id="recap"></p>
+      </div>
+      <div class="card">
+        <h2>Homework · 15 min</h2>
+        <p style="font-size:20px">Show your app to a grown-up at home. Say one new thing you learned in 8 weeks. Then say:</p>
+        <div class="frame" style="margin-top:12px">I can ___ now. I learned ___.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEACHER PLAN (Vietnamese, hidden by default) ============ -->
+<section class="phase" id="p-plan" data-phase="plan" data-min="90" data-name="Whole lesson" style="--c:var(--plan);--on:var(--on-plan)" hidden>
+  <div class="phase-head">
+    <div>
+      <span class="kicker">Dành cho người dạy · 90 phút</span>
+      <h1>Kế hoạch buổi 8 (buổi cuối)</h1>
+      <p class="goal">Chiều thứ Bảy 23/01, 14:30–16:00, Google Meet, có phụ huynh tham dự phần cuối. Mốc phút tính từ 14:30. Buổi này chia 15 + 20 + 25 + 15 + 15 phút.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tscroll">
+    <table class="ptab">
+      <thead><tr><th>Phút</th><th>Việc làm</th><th>Gợi ý cho người dạy</th></tr></thead>
+      <tbody>
+        <tr class="grp" style="--g:var(--warm)"><td>0–15</td><td colspan="2">Khởi động · Review Race</td></tr>
+        <tr><td>0–6</td><td>Vòng 1 · Say it fast</td><td>Mỗi tuần một chủ đề, bé nói càng nhiều từ càng tốt trong 20 giây. Bấm “Teacher: show the words” để hiện danh sách từ. Làm đúng thì cộng sao.</td></tr>
+        <tr><td>6–11</td><td>Vòng 2 · Odd one out</td><td>Bé tìm từ không cùng nhóm và nói lý do. Nút “Show the odd word” hiện đáp án.</td></tr>
+        <tr><td>11–15</td><td>Vòng 3 · Mystery Word</td><td>Cần 12 sao để mở. Chưa đủ thì bấm “Teacher: open it now”. Đáp án: a password.</td></tr>
+        <tr class="grp" style="--g:var(--words)"><td>15–35</td><td colspan="2">Ôn 70 từ của tuần 1–7</td></tr>
+        <tr><td>15–20</td><td>Say it</td><td>Chọn từng tuần (Week 1 đến Week 7), đọc 10 thẻ, đổi giọng thường, thì thầm, robot, khổng lồ.</td></tr>
+        <tr><td>20–25</td><td>Missing card</td><td>Chọn một tuần, giấu một thẻ, bé chọn từ bị mất. Làm với 2–3 tuần.</td></tr>
+        <tr><td>25–28</td><td>Your turn</td><td>Lật thẻ, bé trả lời câu hỏi mặt sau.</td></tr>
+        <tr><td>28–34</td><td>Fill the gap</td><td>10 câu ôn từ nhiều tuần. Nhắc bé đọc cả câu rồi mới chọn.</td></tr>
+        <tr><td>34–35</td><td>Draw it</td><td>Mỗi bé vẽ 3 từ mình thích nhất.</td></tr>
+        <tr class="grp" style="--g:var(--read)"><td>35–60</td><td colspan="2">Đọc hiểu · đọc tìm chi tiết</td></tr>
+        <tr><td>35–37</td><td>Look</td><td>Nhìn tiêu đề “Five Little Apps”, hỏi “What do you see in an app description?”. Bé đoán, chưa đọc.</td></tr>
+        <tr><td>37–43</td><td>Read together</td><td>Đọc to cùng nhau. Bật “Show the app names” để bé thấy năm tên ứng dụng.</td></tr>
+        <tr><td>43–47</td><td>Which app?</td><td>4 câu hỏi chi tiết. Hỏi bé: “Which words tell you the answer?”</td></tr>
+        <tr><td>47–51</td><td>Questions</td><td>5 câu hỏi, bé chọn đáp án và nghe phản hồi.</td></tr>
+        <tr><td>51–57</td><td>Write 40 words</td><td>Mỗi bé viết 40 từ về ứng dụng của mình theo khung, chỉ dùng thứ giả. Bộ đếm từ nhắm 35–45 từ. Người dạy đọc nhanh trước khi bé trao đổi.</td></tr>
+        <tr><td>57–60</td><td>Swap and read</td><td>Hai bé đổi bài, bạn đọc và trả lời 3 câu hỏi: tên, trang hiển thị gì, bấm thì làm gì.</td></tr>
+        <tr class="grp" style="--g:var(--build)"><td>60–75</td><td colspan="2">Hoàn thiện ứng dụng (làm theo cặp, 15 phút)</td></tr>
+        <tr><td>60–62</td><td>Choose</td><td>Cặp chọn ứng dụng muốn trình bày, xem nhật ký prompt tuần 7.</td></tr>
+        <tr><td>62–66</td><td>Test and check</td><td>Bé bấm mọi nút trong bản xem trước, dùng bảng kiểm tra.</td></tr>
+        <tr><td>66–72</td><td>Fix and save</td><td>Cặp sửa một lỗi hoặc thêm một thứ. Người dạy gõ prompt, lưu bản cuối.</td></tr>
+        <tr><td>72–75</td><td>Get ready</td><td>Bé nói thử bài 60 giây với bạn cùng cặp.</td></tr>
+        <tr class="grp" style="--g:var(--wrap)"><td>75–90</td><td colspan="2">Chia sẻ với phụ huynh (15 phút)</td></tr>
+        <tr><td>75–77</td><td>Welcome</td><td>Chào phụ huynh, nói luật: mỗi cặp 60 giây, phụ huynh hỏi một câu sau mỗi phần.</td></tr>
+        <tr><td>77–87</td><td>Talks</td><td>Gọi từng bé (hoặc cặp) trong danh sách Presenters, bấm tên để bắt đầu 60 giây. Với 5 bé, mỗi bé khoảng 2 phút kể cả phần hỏi đáp. Có thể ngắt nhẹ khi hết giờ.</td></tr>
+        <tr><td>87–90</td><td>Thank you</td><td>Cảm ơn bé và phụ huynh, nhắc bài tập về nhà. Không ghi hình hay chụp màn hình khi chưa có đồng ý văn bản của phụ huynh.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:16px">Trước giờ học: gửi phụ huynh đường dẫn Google Meet và nhắc họ vào cuối buổi (khoảng 14:30 + 75 phút, tức 15:45), đăng nhập công cụ AI bằng tài khoản giáo viên, mở sẵn sản phẩm của từng bé, chuẩn bị giấy bút. Bài kiểm tra đầu ra (10 phút, 6 nhiệm vụ) và báo cáo phụ huynh sau tuần 8 là học liệu riêng, chưa nằm trong file này.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">TechSpark · Tech English · Week 8 · Draft for founder review · <a href="#plan" id="teacher-link">For teacher</a></div>
+</footer>
+
+<script>
+(function(){
+  /* ---- settings you may change ---- */
+  var TOOL_NAME='ChatGPT';            // name of the AI helper. Change it here if the tool changes.
+  var TEACHER=/[?&]teacher=1/.test(location.search);   // add ?teacher=1 to the address to show the Plan tab
+
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  $$('.toolname').forEach(function(el){el.textContent=TOOL_NAME||'[tool name]'});
+
+  /* ---------- clock ---------- */
+  var clock={total:900,left:900,run:false,label:'Warm-up',t:null,end:0};
+  var ac=null;
+  function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  function drawClock(){
+    $('#clk').textContent=fmt(clock.left);
+    $('#clk-label').textContent=clock.left===0&&clock.total>0&&!clock.run?'Time is up! '+clock.label:clock.label;
+    $('#prog i').style.width=(clock.total?(1-clock.left/clock.total)*100:0)+'%';
+    $('#clk-go').textContent=clock.run?'Pause':(clock.left===0?'Again':'Start');
+  }
+  function beep(){
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.frequency.value=660;g.gain.value=.08;o.connect(g);g.connect(ac.destination);
+      o.start();o.stop(ac.currentTime+.35);
+    }catch(e){}
+  }
+  function stopClock(){clock.run=false;clearInterval(clock.t)}
+  function startClock(){
+    if(clock.left===0)clock.left=clock.total;
+    clock.end=Date.now()+clock.left*1000;clock.run=true;
+    $('#clock').classList.remove('up');
+    clearInterval(clock.t);clock.t=setInterval(tick,250);drawClock();
+  }
+  function tick(){
+    var l=Math.max(0,Math.ceil((clock.end-Date.now())/1000));
+    clock.left=l;
+    if(l===0){stopClock();$('#clock').classList.add('up');beep()}
+    drawClock();
+  }
+  function setClock(sec,label,go){
+    stopClock();$('#clock').classList.remove('up');
+    clock.total=clock.left=sec;clock.label=label;drawClock();
+    if(go)startClock();
+  }
+  $('#clk-go').onclick=function(){clock.run?(stopClock(),drawClock()):startClock()};
+  $('#clk-reset').onclick=function(){setClock(clock.total,clock.label,false)};
+  $('#clk-plus').onclick=function(){clock.total+=60;clock.left+=60;if(clock.run)clock.end+=60000;drawClock()};
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-t]');
+    if(b){setClock(+b.dataset.t,b.dataset.l||'Timer',true)}
+  });
+
+  /* ---------- tabs ---------- */
+  var PH=['warm-up','words','reading','build','wrap-up','plan'];
+  var cur='';
+  function showPlanTab(){TEACHER=true;$('#tab-plan').hidden=false}
+  function show(id){
+    if(PH.indexOf(id)<0)id='warm-up';
+    if(id==='plan')showPlanTab();
+    $$('.phase').forEach(function(p){p.hidden=p.dataset.phase!==id});
+    $$('.tab').forEach(function(a){
+      var on=a.dataset.phase===id;a.classList.toggle('on',on);
+      if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+    });
+    document.body.dataset.phase=id;
+    if(id!==cur){
+      var sec=$('#p-'+id);setClock(+sec.dataset.min*60,sec.dataset.name,false);
+      window.scrollTo(0,0);cur=id;
+    }
+    if(id==='wrap-up')drawRecap();
+  }
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+  $('#teacher-link').addEventListener('click',showPlanTab);
+  if(TEACHER)showPlanTab();
+
+  /* ---------- helpers ---------- */
+  function seg(box,attr,fn){
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b||!box.contains(b))return;
+      $$('button',box).forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
+      fn(b.dataset[attr]);
+    });
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-reveal]');
+    if(b){var el=document.getElementById(b.dataset.reveal);el.hidden=!el.hidden;
+      if(b.dataset.reveal==='main')b.textContent=el.hidden?'Show the main idea':'Hide the main idea';
+      else b.textContent=el.hidden?'Show answer':'Hide answer'}
+  });
+
+  /* One engine for every question: pick an answer, get feedback.
+     opts = answer texts, ok = index of the right one, rm = message when right, wm = message when wrong. */
+  function choice(box,opts,ok,rm,wm,done,shuf){
+    box.innerHTML='<div class="opts"></div><p class="fb" aria-live="polite"></p>';
+    var o=$('.opts',box),fb=$('.fb',box),solved=false;
+    var idx=opts.map(function(_,i){return i});
+    if(shuf)idx=shuffle(idx);
+    idx.forEach(function(i){
+      var b=document.createElement('button');b.type='button';b.textContent=opts[i];
+      b.onclick=function(){
+        if(solved)return;
+        if(i===ok){
+          b.classList.add('ok');solved=true;
+          $$('button',o).forEach(function(x){if(x!==b)x.disabled=true});
+          fb.className='fb good';fb.textContent=rm;if(done)done();
+        }else{
+          b.classList.add('bad');b.disabled=true;fb.className='fb try';fb.textContent=wm;
+        }
+      };
+      o.appendChild(b);
+    });
+  }
+
+  /* ---------- warm-up: stars ---------- */
+  var names=['','','','',''],stars=[0,0,0,0,0],forced=false;   // names live only in this page. Reload clears them.
+  function totalStars(){return stars.reduce(function(a,b){return a+b},0)}
+  function label(i){return names[i].trim()||'Student '+(i+1)}
+  function buildTeams(){
+    $('#teams').innerHTML=stars.map(function(_,i){
+      return '<div class="team"><input type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" data-name="'+i+'" placeholder="Student '+(i+1)+'" aria-label="Student '+(i+1)+' name">'+
+        '<button type="button" data-team="'+i+'" data-d="-1" aria-label="Take one star from Student '+(i+1)+'">−</button>'+
+        '<output aria-live="polite">0</output>'+
+        '<button type="button" class="plus" data-team="'+i+'" data-d="1" aria-label="Give one star to Student '+(i+1)+'">+</button></div>';
+    }).join('');
+  }
+  function drawStars(){
+    $$('#teams .team').forEach(function(row,i){$('output',row).textContent=stars[i]});
+    var t=totalStars();
+    $('#pips').innerHTML=Array.apply(null,Array(12)).map(function(_,i){return '<i class="pip'+(i<t?' on':'')+'"></i>'}).join('');
+    var open=t>=12||forced;
+    $('#starmsg').textContent=t>=12?'12 stars! Mystery Word is open.':t+' of 12 stars';
+    $('#r3-need').textContent=Math.max(0,12-t)+' more to go.';
+    $('#r3-lock').hidden=open;$('#r3-body').hidden=!open;
+  }
+  $('#teams').addEventListener('input',function(e){
+    var inp=e.target.closest('[data-name]');if(!inp)return;
+    var i=+inp.dataset.name,bs=$$('button',inp.closest('.team'));
+    names[i]=inp.value;
+    bs[0].setAttribute('aria-label','Take one star from '+label(i));
+    bs[1].setAttribute('aria-label','Give one star to '+label(i));
+  });
+  $('#teams').addEventListener('click',function(e){
+    var b=e.target.closest('[data-team]');if(!b)return;
+    var i=+b.dataset.team;stars[i]=Math.max(0,stars[i]+ +b.dataset.d);drawStars();
+  });
+  $('#r3-force').onclick=function(){forced=true;drawStars()};
+
+  /* ---------- warm-up: rounds ---------- */
+  var R1=[
+    ['Say 3 words about devices.','Week 1 · My Digital World','device, screen, keyboard, mouse, button, charger, battery, Wi-Fi, tap, type'],
+    ['Say 3 words about apps.','Week 2 · Apps and Instructions','app, icon, menu, search, open, close, download, install, update, settings'],
+    ['Say 3 words about passwords and privacy.','Week 3 · Passwords and Privacy','password, private, public, personal information, share, stranger, lock, secret, safe, unsafe'],
+    ['Say 3 words about the internet and messages.','Week 4 · Internet and Messages','website, link, message, email, chat, send, reply, online, report, block'],
+    ['Say 3 words about steps and programs.','Week 5 · Computers Follow Steps','step, first, next, then, finally, if, repeat, bug, fix, program'],
+    ['Say 3 words about smart helpers.','Week 6 · Smart Helpers','data, picture, voice, smart, recognize, learn, example, mistake, guess, helper'],
+    ['Say 3 words about talking to AI.','Week 7 · Talking to AI','prompt, question, answer, detail, check, source, true, false, fact, trust']
+  ];
+  var r1=0;
+  function drawR1(){
+    $('#r1-text').textContent=R1[r1][0];$('#r1-word').textContent=R1[r1][1];$('#r1-hint').textContent='Take turns. 20 seconds!';
+    $('#r1-words').hidden=true;$('#r1-words').textContent=R1[r1][2];$('#r1-show').textContent='Teacher: show the words';
+    $('#r1-dots').innerHTML=R1.map(function(_,i){return '<i class="'+(i===r1?'on':'')+'"></i>'}).join('');
+  }
+  $('#r1-next').onclick=function(){r1=(r1+1)%R1.length;drawR1()};
+  $('#r1-prev').onclick=function(){r1=(r1+R1.length-1)%R1.length;drawR1()};
+  $('#r1-show').onclick=function(){var a=$('#r1-words');a.hidden=!a.hidden;this.textContent=a.hidden?'Teacher: show the words':'Hide the words'};
+
+  /* Odd one out */
+  var R2=[
+    {item:'keyboard, mouse, screen, bug',ans:'Odd one out: bug. The others are parts of a device.'},
+    {item:'password, secret, private, download',ans:'Odd one out: download. The others are about privacy.'},
+    {item:'reply, send, block, battery',ans:'Odd one out: battery. The others are about messages.'},
+    {item:'first, next, then, voice',ans:'Odd one out: voice. The others are order words.'},
+    {item:'learn, guess, mistake, charger',ans:'Odd one out: charger. The others are about smart helpers.'},
+    {item:'true, false, fact, tap',ans:'Odd one out: tap. The others are about facts.'}
+  ];
+  var r2=0;
+  function drawR2(){
+    var p=R2[r2];
+    $('#r2-goal').textContent='Which word is the odd one out?';
+    $('#r2-steps').innerHTML='<li>'+p.item+'</li>';
+    $('#r2-ans').hidden=true;$('#r2-ans').textContent=p.ans;$('#r2-show').textContent='Show the odd word';
+    $('#r2-count').textContent='Set '+(r2+1)+' of '+R2.length;
+  }
+  $('#r2-next').onclick=function(){r2=(r2+1)%R2.length;drawR2()};
+  $('#r2-show').onclick=function(){var a=$('#r2-ans');a.hidden=!a.hidden;this.textContent=a.hidden?'Show the odd word':'Hide the odd word'};
+  drawR2();
+
+  var CLUES=['It is secret.','It has letters and numbers.','You do not share it.','It keeps your things safe.'];
+  var shown=0;
+  function drawClues(){
+    $('#clues').innerHTML=CLUES.map(function(c,i){return i<shown?'<li>'+c+'</li>':'<li class="lock">Clue '+(i+1)+'</li>'}).join('');
+    $('#r3-next').hidden=shown>=CLUES.length;
+  }
+  $('#r3-next').onclick=function(){shown=Math.min(CLUES.length,shown+1);drawClues()};
+  $('#r3-show').onclick=function(){$('#r3-ans').hidden=false};
+  choice($('#r3-guess'),['a password','a mouse','a link'],0,
+    'Yes! It is a password. Add a star for the class!',
+    'Not yet. Read the clues again. What is secret and keeps your things safe?',
+    function(){$('#r3-ans').hidden=false},true);
+
+  var panels=$$('.rpanel');
+  seg($('#rounds'),'r',function(r){panels.forEach(function(p){p.hidden=p.dataset.r!==r})});
+
+  /* ---------- words ---------- */
+var ALL=[
+[
+    {w:'device',pos:'noun',ex:'A tablet is a device.',q:'Name one device at home.',ic:'<rect x="14" y="8" width="36" height="48" rx="6" class="fillsoft"/><rect x="20" y="14" width="24" height="26" rx="2" class="fill"/><circle cx="32" cy="48" r="3"/>'},
+    {w:'screen',pos:'noun',ex:'The screen is big.',q:'What can you see on a screen?',ic:'<rect x="6" y="10" width="52" height="34" rx="4" class="fillsoft"/><rect x="11" y="15" width="42" height="24" rx="2" class="fill"/><path d="M24 54h16M32 44v10"/>'},
+    {w:'keyboard',pos:'noun',ex:'I type on a keyboard.',q:'Show me a keyboard. Or draw one!',ic:'<rect x="4" y="18" width="56" height="28" rx="4" class="fillsoft"/><path d="M12 26h2M20 26h2M28 26h2M36 26h2M44 26h2M52 26h0M12 33h2M20 33h2M28 33h2M36 33h2M44 33h2M20 40h24" stroke-width="4"/>'},
+    {w:'mouse',pos:'noun',ex:'I move the mouse.',q:'Do you need a mouse for a tablet?',ic:'<rect x="19" y="8" width="26" height="46" rx="13" class="fillsoft"/><path d="M32 8v18M19 26h26"/><rect x="29" y="12" width="6" height="10" rx="3" class="fill"/>'},
+    {w:'button',pos:'noun',ex:'Press the button.',q:'Where is the button on your device?',ic:'<circle cx="32" cy="32" r="23" class="fillsoft"/><circle cx="32" cy="32" r="12" class="fill"/>'},
+    {w:'charger',pos:'noun',ex:'I use the charger when the battery is low.',q:'Show me a charger. Do not use it!',ic:'<path d="M26 14V5M38 14V5"/><rect x="19" y="14" width="26" height="22" rx="5" class="fill"/><path d="M32 36v8c0 8-12 6-12 14"/>'},
+    {w:'battery',pos:'noun',ex:'The battery gives power.',q:'Is your battery full or low?',ic:'<rect x="5" y="19" width="48" height="26" rx="5" class="fillsoft"/><path d="M53 27h5v10h-5"/><rect x="11" y="25" width="10" height="14" rx="1" class="fill"/><rect x="25" y="25" width="10" height="14" rx="1" class="fill"/>'},
+    {w:'Wi-Fi',say:'Wi Fi',pos:'noun',ex:'I use Wi-Fi at home.',q:'Where do you use Wi-Fi?',ic:'<path d="M6 25c15-13 37-13 52 0M15 35c10-9 24-9 34 0M24 45c5-4 11-4 16 0"/><circle cx="32" cy="53" r="4" class="fill"/>'},
+    {w:'tap',pos:'verb',ex:'I tap the screen.',q:'Show me: tap, tap, tap!',care:'Careful! tap = touch the screen. It is not type.',ic:'<circle cx="32" cy="32" r="6" class="fill"/><circle cx="32" cy="32" r="15"/><circle cx="32" cy="32" r="25" stroke-dasharray="4 6"/>'},
+    {w:'type',pos:'verb',ex:'I type a message.',q:'Show me: type, type, type!',care:'Careful! type = write letters. It is not tap.',ic:'<rect x="10" y="10" width="44" height="44" rx="9" class="fillsoft"/><rect x="14" y="14" width="36" height="32" rx="6" class="fill"/><text x="32" y="38" text-anchor="middle" font-size="22">Aa</text>'}
+  ],
+[
+    {w:'app',pos:'noun',ex:'I use a drawing app.',q:'What does your favorite app do?',ic:'<rect x="16" y="6" width="32" height="52" rx="6" class="fillsoft"/><rect x="21" y="13" width="9" height="9" rx="2" class="fill"/><rect x="34" y="13" width="9" height="9" rx="2" class="fill"/><rect x="21" y="26" width="9" height="9" rx="2" class="fill"/><rect x="34" y="26" width="9" height="9" rx="2"/><circle cx="32" cy="50" r="3"/>'},
+    {w:'icon',pos:'noun',ex:'The icon is a small picture.',q:'Draw an icon for a game app.',ic:'<rect x="12" y="12" width="40" height="40" rx="10" class="fill"/><polygon points="32,19 35.5,28 45,28.5 37.5,34.5 40,44 32,38.5 24,44 26.5,34.5 19,28.5 28.5,28" class="fillsoft"/>'},
+    {w:'menu',pos:'noun',ex:'I tap the menu to see the list.',q:'Draw the menu icon in the air.',ic:'<rect x="8" y="10" width="48" height="44" rx="7" class="fillsoft"/><path d="M18 24h28M18 32h28M18 40h28" style="stroke-width:5"/>'},
+    {w:'search',pos:'verb',ex:'I search for a new game.',q:'What do you search for?',ic:'<circle cx="27" cy="27" r="17" class="fillsoft"/><path d="M40 40l16 16" style="stroke-width:6"/>'},
+    {w:'open',pos:'verb',ex:'I open the app.',q:'Show me: open, open, open!',ic:'<path d="M32 18c-8-5-18-5-24-2v32c6-3 16-3 24 2 8-5 18-5 24-2V16c-6-3-16-3-24 2z" class="fillsoft"/><path d="M32 18v32"/>'},
+    {w:'close',pos:'verb',ex:'I close the app when I finish.',q:'Show me: close, close, close!',care:'Careful! close ends with a z sound: clohz.',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><path d="M22 22l20 20M42 22l-20 20" style="stroke-width:5"/>'},
+    {w:'download',pos:'verb',ex:'I download a new game.',q:'Who can help you download an app?',care:'Careful! download = get the app on your phone. It is not install.',ic:'<path d="M32 6v30M20 26l12 12 12-12"/><rect x="8" y="46" width="48" height="10" rx="4" class="fill"/>'},
+    {w:'install',pos:'verb',ex:'Then I install the app.',q:'What comes first: download or install?',care:'Careful! First download. Then install.',ic:'<rect x="8" y="12" width="48" height="42" rx="8" class="fillsoft"/><path d="M20 34l9 9 15-17" style="stroke-width:5"/>'},
+    {w:'update',pos:'verb',ex:'I update the app. It is newer now.',q:'Do you update apps? Who helps you?',ic:'<path d="M52 26a21 21 0 0 0-38-6M12 38a21 21 0 0 0 38 6"/><path d="M52 8v18H34M12 56V38h18" class="fill"/>'},
+    {w:'settings',pos:'noun',ex:'I change the sound in settings.',q:'What can you change in settings?',care:'Careful! We say settings, with an s.',ic:'<circle cx="32" cy="32" r="12" class="fillsoft"/><circle cx="32" cy="32" r="4" class="fill"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M14 14l6 6M44 44l6 6M50 14l-6 6M20 44l-6 6" style="stroke-width:5"/>'}
+  ],
+[
+    {w:'password',pos:'noun',ex:'I use a password for my game.',q:'Do you tell a friend your password? Why not?',care:'Careful! Never say your real password in class.',ic:'<rect x="6" y="20" width="52" height="24" rx="6" class="fillsoft"/><circle cx="18" cy="32" r="3.5" class="fill"/><circle cx="29" cy="32" r="3.5" class="fill"/><circle cx="40" cy="32" r="3.5" class="fill"/><path d="M48 26v12"/>'},
+    {w:'private',pos:'adjective',ex:'My password is private.',q:'Name one private thing. Say the kind, not the real thing.',ic:'<path d="M6 32c8-13 18-19 26-19s18 6 26 19c-8 13-18 19-26 19S14 45 6 32z" class="fillsoft"/><circle cx="32" cy="32" r="8" class="fill"/><path d="M12 52L52 12"/>'},
+    {w:'public',pos:'adjective',ex:'A park is a public place.',q:'Name one public place.',ic:'<circle cx="12" cy="26" r="5" class="fillsoft"/><path d="M3 46c0-7 4-10 9-10s9 3 9 10z" class="fillsoft"/><circle cx="52" cy="26" r="5" class="fillsoft"/><path d="M43 46c0-7 4-10 9-10s9 3 9 10z" class="fillsoft"/><circle cx="32" cy="18" r="7" class="fill"/><path d="M20 46c0-9 5-13 12-13s12 4 12 13z" class="fill"/>'},
+    {w:'personal information',pos:'noun',ex:'My name is personal information.',q:'Name one kind of personal information. Do not say your real one.',care:'Careful! We say information, not informations.',ic:'<rect x="5" y="14" width="54" height="36" rx="6" class="fillsoft"/><circle cx="20" cy="29" r="6" class="fill"/><path d="M11 43c0-6 4-8 9-8s9 2 9 8"/><path d="M36 26h17M36 33h17M36 40h11"/>'},
+    {w:'share',pos:'verb',ex:'I share my toys with my friend.',q:'What can you share with a friend?',care:'Careful! Share toys, but not passwords.',ic:'<circle cx="14" cy="32" r="7" class="fill"/><circle cx="50" cy="14" r="7" class="fillsoft"/><circle cx="50" cy="50" r="7" class="fillsoft"/><path d="M20 28l24-11M20 36l24 11"/>'},
+    {w:'stranger',pos:'noun',ex:'A stranger is a person you do not know.',q:'A stranger asks for your password. What do you do?',care:'Careful! stranger is not the same as strange.',ic:'<circle cx="32" cy="20" r="10" class="fillsoft" stroke-dasharray="4 4"/><path d="M12 56c0-14 8-20 20-20s20 6 20 20z" class="fillsoft" stroke-dasharray="4 4"/><text x="32" y="26" text-anchor="middle" font-size="16">?</text>'},
+    {w:'lock',pos:'noun, verb',ex:'I lock my phone with a password.',q:'What do you lock at home?',care:'Careful! lock = close with a key or a password.',ic:'<rect x="12" y="28" width="40" height="28" rx="6" class="fill"/><path d="M20 28V20a12 12 0 0 1 24 0v8"/><circle cx="32" cy="41" r="4" class="fillsoft"/><path d="M32 45v6"/>'},
+    {w:'secret',pos:'noun',ex:'A password is a secret.',q:'Is a password a secret? Yes or no?',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><circle cx="23" cy="26" r="2.5" class="fill"/><circle cx="41" cy="26" r="2.5" class="fill"/><rect x="29" y="34" width="6" height="22" rx="3" class="fill"/>'},
+    {w:'safe',pos:'adjective',ex:'It is safe to ask a grown-up.',q:'Name one safe thing to do online.',care:'Careful! safe ends with an f sound.',ic:'<path d="M32 6l22 8v16c0 14-10 24-22 28C20 54 10 44 10 30V14z" class="fillsoft"/><path d="M21 32l8 8 15-16" style="stroke-width:5"/>'},
+    {w:'unsafe',pos:'adjective',ex:'It is unsafe to share a password.',q:'Name one unsafe thing.',care:'Careful! un- means not. unsafe = not safe.',ic:'<path d="M32 8L58 54H6z" class="fillsoft"/><path d="M32 24v14" style="stroke-width:5"/><circle cx="32" cy="46" r="2.5" class="fill"/>'}
+  ],
+[
+    {w:'website',pos:'noun',ex:'I read about animals on a website.',q:'What do you do on a website? Say the kind, not the name.',ic:'<rect x="5" y="10" width="54" height="44" rx="6" class="fillsoft"/><path d="M5 22h54"/><circle cx="12" cy="16" r="2" class="fill"/><circle cx="19" cy="16" r="2" class="fill"/><circle cx="32" cy="38" r="10" class="fill"/><path d="M22 38h20M32 28c-5 5-5 15 0 20M32 28c5 5 5 15 0 20"/>'},
+    {w:'link',pos:'noun',ex:'A link takes you to a new page.',q:'Do you tap a link from an unknown person? Why not?',care:'Careful! Only tap a link a grown-up says is safe.',ic:'<rect x="4" y="22" width="30" height="20" rx="10" class="fillsoft"/><rect x="30" y="22" width="30" height="20" rx="10" class="fill"/><path d="M26 32h12"/>'},
+    {w:'message',pos:'noun',ex:'I read a message from my teacher.',q:'Who sends you messages? Say the kind of person.',care:'Careful! one message, two messages.',ic:'<path d="M8 12h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H30l-12 10V46H8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" class="fillsoft"/><path d="M16 24h32M16 34h20"/>'},
+    {w:'email',pos:'noun',ex:'My teacher writes an email to my parent.',q:'Who can you send an email to?',care:'Careful! We say an email, two emails.',ic:'<rect x="5" y="14" width="54" height="36" rx="5" class="fillsoft"/><path d="M5 18l27 20 27-20"/>'},
+    {w:'chat',pos:'noun, verb',ex:'I chat with my cousin on the phone.',q:'Who do you chat with? Say the kind of person.',care:'Careful! Chat only with people you know.',ic:'<rect x="4" y="8" width="38" height="26" rx="8" class="fillsoft"/><path d="M12 34l-2 10 12-10" class="fillsoft"/><rect x="22" y="26" width="38" height="26" rx="8" class="fill"/><path d="M52 52l2 8-10-8"/>'},
+    {w:'send',pos:'verb',ex:'I send a message to my friend.',q:'Show me: send, send, send!',care:'Careful! send ends with a d sound.',ic:'<path d="M4 30L60 6 40 58 28 38z" class="fillsoft"/><path d="M28 38L60 6"/>'},
+    {w:'reply',pos:'verb',ex:'I reply to my teacher.',q:'Do you reply to an unknown person? Why not?',care:'Careful! reply = write back.',ic:'<path d="M26 14L8 30l18 16V36c14 0 24 4 30 16-2-16-12-30-30-32z" class="fillsoft"/>'},
+    {w:'online',pos:'adjective, adverb',ex:'I play games online.',q:'What do you do online?',care:'Careful! We say play online, not play in online.',ic:'<circle cx="30" cy="34" r="22" class="fillsoft"/><ellipse cx="30" cy="34" rx="9" ry="22"/><path d="M8 34h44"/><circle cx="52" cy="14" r="7" class="fill"/>'},
+    {w:'report',pos:'verb',ex:'A grown-up can report a strange message.',q:'Who can help you report a strange message?',care:'Careful! report = tell a grown-up and the website.',ic:'<path d="M14 6v52"/><path d="M14 8h36l-8 12 8 12H14z" class="fill"/>'},
+    {w:'block',pos:'verb',ex:'A grown-up can block an unknown person.',q:'Who can help you block a person?',care:'Careful! block = stop a person from sending you messages.',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><path d="M15 15l34 34" style="stroke-width:5"/>'}
+  ],
+[
+    {w:'step',pos:'noun',ex:'A program has many steps.',q:'Tell me one step to open an app.',care:'Careful! one step, two steps.',ic:'<path d="M6 54h14V40h14V26h14V12h10" class="fillsoft"/><path d="M6 54V58H58V12" /><path d="M20 40v14M34 26v28M48 12v42"/>'},
+    {w:'first',pos:'adverb',ex:'First, I open the app.',q:'What do you do first in the morning?',care:'Careful! Say first, next, then, finally in order.',ic:'<circle cx="32" cy="32" r="24" class="fill"/><text x="32" y="42" text-anchor="middle" font-size="30">1</text>'},
+    {w:'next',pos:'adverb',ex:'Next, I tap the button.',q:'What do you do next after you open an app?',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><text x="32" y="42" text-anchor="middle" font-size="30">2</text>'},
+    {w:'then',pos:'adverb',ex:'Then I type my message.',q:'Say: First, I wash my hands. Then, I ___.',care:'Careful! then = after that. It is not than.',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><text x="32" y="42" text-anchor="middle" font-size="30">3</text>'},
+    {w:'finally',pos:'adverb',ex:'Finally, I close the app.',q:'What do you do finally at the end of the day?',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><text x="32" y="42" text-anchor="middle" font-size="30">4</text><path d="M32 6v-2"/>'},
+    {w:'if',pos:'conjunction',ex:'If the door is open, the robot goes in.',q:'If it rains, what do you do?',care:'Careful! Say: If it rains, I stay home. Use a comma.',ic:'<circle cx="32" cy="10" r="5" class="fill"/><path d="M32 15v14M32 29L14 44M32 29l18 15"/><circle cx="14" cy="50" r="5" class="fillsoft"/><circle cx="50" cy="50" r="5" class="fillsoft"/>'},
+    {w:'repeat',pos:'verb',ex:'Repeat the step three times.',q:'Repeat after me: step, step, step!',care:'Careful! repeat = do or say again.',ic:'<path d="M50 24a20 20 0 0 0-34-6M14 40a20 20 0 0 0 34 6"/><path d="M50 8v16H34M14 56V40h16" class="fill"/>'},
+    {w:'bug',pos:'noun',ex:'There is a bug in the program.',q:'What do you do when you find a bug?',care:'Careful! In a program, a bug is a mistake. It is not only an insect.',ic:'<ellipse cx="32" cy="38" rx="14" ry="18" class="fill"/><circle cx="32" cy="16" r="7" class="fillsoft"/><path d="M18 30l-10-6M18 40H6M18 50l-10 6M46 30l10-6M46 40h12M46 50l10 6M28 10l-4-6M36 10l4-6"/>'},
+    {w:'fix',pos:'verb',ex:'I fix the bug.',q:'How do you fix a wrong step?',care:'Careful! fix = make it right.',ic:'<path d="M42 8a12 12 0 0 0-10 16L10 46a6 6 0 0 0 8 8l22-22a12 12 0 0 0 16-10l-8 6-6-2-2-6z" class="fillsoft"/>'},
+    {w:'program',pos:'noun',ex:'A program is a list of steps.',q:'What can a program do?',care:'Careful! PRO-gram. Say the first part strong.',ic:'<rect x="5" y="10" width="54" height="44" rx="6" class="fillsoft"/><path d="M5 22h54"/><path d="M26 31l-8 6 8 6M38 31l8 6-8 6" style="stroke-width:4"/>'}
+  ],
+[
+    {w:'data',pos:'noun',ex:'A phone uses data to learn.',q:'Is a picture data? Say yes or no.',care:'Careful! data = information that a computer can use.',ic:'<ellipse cx="32" cy="14" rx="20" ry="7" class="fillsoft"/><path d="M12 14v14c0 4 9 7 20 7s20-3 20-7V14M12 28v14c0 4 9 7 20 7s20-3 20-7V28"/>'},
+    {w:'picture',pos:'noun',ex:'I see a picture of a cat.',q:'What is in your favorite picture?',care:'Careful! Say PIK-cher. Not “pic-ture” in two hard parts.',ic:'<rect x="6" y="10" width="52" height="44" rx="5" class="fillsoft"/><circle cx="20" cy="24" r="5" class="fill"/><path d="M6 46l16-14 12 10 8-6 16 12"/>'},
+    {w:'voice',pos:'noun',ex:'The phone knows my voice.',q:'Is your voice loud or quiet?',care:'Careful! voice ends with /s/.',ic:'<circle cx="16" cy="32" r="8" class="fillsoft"/><path d="M30 22a14 14 0 0 1 0 20M40 14a26 26 0 0 1 0 36M50 8a36 36 0 0 1 0 48"/>'},
+    {w:'smart',pos:'adjective',ex:'A smart helper can learn.',q:'What smart helper do you know?',care:'Careful! smart = can learn and do hard jobs.',ic:'<path d="M32 6a18 18 0 0 0-10 33v7h20v-7A18 18 0 0 0 32 6z" class="fillsoft"/><path d="M24 54h16M26 60h12M32 20v14M26 28h12"/>'},
+    {w:'recognize',pos:'verb',ex:'The phone can recognize my voice.',q:'Can you recognize your friend’s voice?',care:'Careful! REK-og-nize. Three parts.',ic:'<circle cx="26" cy="26" r="16" class="fillsoft"/><path d="M38 38l18 18"/><path d="M20 26l5 5 9-10"/>'},
+    {w:'learn',pos:'verb',ex:'I learn new words.',q:'What do you learn at school?',care:'Careful! learn = get new skills or information.',ic:'<path d="M6 16h22v34H6zM36 16h22v34H36z" class="fillsoft"/><path d="M28 16c2-4 6-4 8 0M12 26h10M12 34h10M42 26h10M42 34h10"/>'},
+    {w:'example',pos:'noun',ex:'A cat is an example of an animal.',q:'Give an example of a fruit.',care:'Careful! ex-AM-ple. Say the second part strong.',ic:'<rect x="6" y="8" width="52" height="14" rx="4" class="fillsoft"/><circle cx="14" cy="38" r="5" class="fill"/><path d="M26 38h30"/><circle cx="14" cy="54" r="5" class="fill"/><path d="M26 54h22"/>'},
+    {w:'mistake',pos:'noun',ex:'The phone made a mistake.',q:'What do you do after a mistake?',care:'Careful! make a mistake. Not do a mistake.',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><path d="M22 22l20 20M42 22l-20 20" style="stroke-width:5"/>'},
+    {w:'guess',pos:'verb',ex:'I guess the answer.',q:'Guess my favorite animal!',care:'Careful! guess = say an answer when you are not sure.',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><path d="M24 26a8 8 0 1 1 12 7c-3 2-4 4-4 7"/><circle cx="32" cy="48" r="2" class="fill"/>'},
+    {w:'helper',pos:'noun',ex:'A smart helper can answer a question.',q:'Who is a helper at home?',care:'Careful! helper = a person or thing that helps.',ic:'<rect x="16" y="20" width="32" height="26" rx="6" class="fillsoft"/><circle cx="26" cy="32" r="3.5" class="fill"/><circle cx="38" cy="32" r="3.5" class="fill"/><path d="M32 20v-9"/><circle cx="32" cy="9" r="3" class="fill"/><path d="M22 46v8M42 46v8M16 30h-6M48 30h6"/>'}
+  ],
+[
+    {w:'prompt',pos:'noun',ex:'My prompt has a lot of detail.',q:'Say a prompt for a picture of a cat.',care:'Careful! prompt = the words you give an AI helper.',ic:'<rect x="6" y="10" width="52" height="40" rx="6" class="fillsoft"/><path d="M16 24l8 6-8 6M30 38h16"/>'},
+    {w:'question',pos:'noun',ex:'I ask the AI a question.',q:'What question do you ask a teacher?',care:'Careful! Say KWES-chun, with /tʃ/ in the middle.',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><path d="M24 26a8 8 0 1 1 12 7c-3 2-4 4-4 7"/><circle cx="32" cy="48" r="2" class="fill"/>'},
+    {w:'answer',pos:'noun',ex:'The AI gives me an answer.',q:'What is the answer? Two plus three.',care:'Careful! The “w” is silent. Say AN-ser.',ic:'<rect x="6" y="14" width="52" height="34" rx="8" class="fillsoft"/><path d="M18 56l6-8M18 26h28M18 36h18"/>'},
+    {w:'detail',pos:'noun',ex:'Add a detail to your prompt.',q:'Add a detail: draw a cat. What color is it?',care:'Careful! DEE-tail. Say the first part strong.',ic:'<circle cx="26" cy="26" r="16" class="fillsoft"/><path d="M38 38l18 18M20 26h12M26 20v12"/>'},
+    {w:'check',pos:'verb',ex:'I check the answer in a book.',q:'How do you check a fact?',care:'Careful! check = look again to see if it is right.',ic:'<rect x="8" y="8" width="48" height="48" rx="8" class="fillsoft"/><path d="M18 34l10 10 20-24" style="stroke-width:5"/>'},
+    {w:'source',pos:'noun',ex:'A book is a source.',q:'Name one source for facts.',care:'Careful! source sounds like “sors”.',ic:'<path d="M8 12h22v40H8zM34 12h22v40H34z" class="fillsoft"/><path d="M14 22h10M14 30h10M40 22h10M40 30h10"/>'},
+    {w:'true',pos:'adjective',ex:'The fact is true.',q:'Say a true sentence about a cat.',care:'Careful! true and false are opposites.',ic:'<circle cx="32" cy="32" r="24" class="fill"/><path d="M20 33l9 9 16-18" style="stroke-width:5"/>'},
+    {w:'false',pos:'adjective',ex:'A cat has six legs. That is false.',q:'Say a false sentence about a cat.',care:'Careful! false ends with /s/.',ic:'<circle cx="32" cy="32" r="24" class="fillsoft"/><path d="M22 22l20 20M42 22l-20 20" style="stroke-width:5"/>'},
+    {w:'fact',pos:'noun',ex:'A cat is an animal. That is a fact.',q:'Say a fact about a tablet.',care:'Careful! fact ends with /kt/. Do not drop the /t/.',ic:'<rect x="10" y="8" width="44" height="48" rx="6" class="fillsoft"/><path d="M20 22h24M20 32h24M20 42h14"/><circle cx="44" cy="46" r="8" class="fill"/>'},
+    {w:'trust',pos:'verb',ex:'I check, then I trust.',q:'Do you trust every answer from an AI? Why?',care:'Careful! trust = think something is good and right.',ic:'<path d="M8 36l12-12 10 6 10-8 16 10" class="fillsoft"/><path d="M8 36l12 12h12l10-8 14-10"/>'}
+  ]
+];
+  var WORDS=ALL[0];
+  var grid=$('#wgrid');
+  function drawGrid(){
+    grid.innerHTML=WORDS.map(function(d,i){
+      return '<div class="wc" data-i="'+i+'">'+
+        '<div class="faces">'+
+          '<div class="face front"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true">'+d.ic+'</svg><div class="word">'+d.w+'</div><div class="pos">'+d.pos+'</div></div>'+
+          '<div class="face back"><p class="ex">'+d.ex+'</p><div class="yourturn"><b>Your turn</b>'+d.q+'</div>'+(d.care?'<p class="careful">'+d.care+'</p>':'')+'</div>'+
+        '</div>'+
+        '<div class="wc-actions"><button type="button" class="btn ghost sm" data-flip="'+i+'">Flip</button><button type="button" class="btn ghost sm listen" data-say="'+i+'">Listen</button></div>'+
+      '</div>';
+    }).join('');
+    if(!('speechSynthesis' in window))$$('.listen').forEach(function(b){b.hidden=true});
+  }
+  drawGrid();
+  grid.addEventListener('click',function(e){
+    var wc=e.target.closest('.wc');if(!wc)return;
+    var sayBtn=e.target.closest('[data-say]');
+    if(sayBtn){
+      try{
+        var u=new SpeechSynthesisUtterance(WORDS[+sayBtn.dataset.say].say||WORDS[+sayBtn.dataset.say].w);
+        u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);
+      }catch(err){}
+      return;
+    }
+    if(e.target.closest('.face')||e.target.closest('[data-flip]'))wc.classList.toggle('flipped');
+  });
+  seg($('#voices'),'v',function(v){grid.dataset.voice=v});
+  seg($('#weeks'),'k',function(k){
+    WORDS=ALL[+k];
+    if(typeof revealMissing==='function')revealMissing();
+    $('#missing-box').hidden=true;
+    drawGrid();
+  });
+  $('#flip-all').onclick=function(){
+    var cards=$$('.wc',grid),anyOpen=cards.some(function(c){return !c.classList.contains('flipped')});
+    cards.forEach(function(c){c.classList.toggle('flipped',anyOpen)});
+  };
+
+  /* missing card: one card is hidden, the child chooses its word */
+  var hidden=null;
+  function revealMissing(){
+    if(hidden){hidden.classList.remove('missing');hidden=null}
+    $('#hide-card').textContent='Hide a card';
+  }
+  $('#hide-card').onclick=function(){
+    if(hidden){revealMissing();$('#missing-box').hidden=true;return}
+    var cards=$$('.wc',grid);
+    cards.forEach(function(c){c.classList.remove('flipped')});
+    var i=Math.floor(Math.random()*cards.length);
+    hidden=cards[i];hidden.classList.add('missing');this.textContent='Show the card';
+    var right=WORDS[i].w;
+    var others=shuffle(WORDS.map(function(d){return d.w}).filter(function(w){return w!==right})).slice(0,2);
+    var opts=shuffle([right].concat(others));
+    $('#missing-box').hidden=false;
+    choice($('#missing-choice'),opts,opts.indexOf(right),
+      'Yes! The missing card is “'+right+'”. Say it three times!',
+      'Not yet. Look at the other cards. Which word is not here?',
+      function(){revealMissing()});
+  };
+
+  /* fill the gap */
+  var GAPS=[
+    ['I tap the ___ with my finger.',['screen','password','bug'],0],
+    ['I ___ an app on my phone.',['install','reply','trust'],0],
+    ['A strong ___ is a secret.',['password','battery','picture'],0],
+    ['I ___ to a message from my friend.',['reply','learn','check'],0],
+    ['First, I open the app. ___, I tap the button.',['Next','Source','Screen'],0],
+    ['There is a ___ in my program. I need to fix it.',['bug','charger','link'],0],
+    ['A phone can ___ my voice.',['recognize','block','type'],0],
+    ['A cat has six legs. That is ___.',['false','safe','mouse'],0],
+    ['I do not ___ every answer. I check it first.',['trust','send','tap'],0],
+    ['I do not ___ my password with a stranger.',['share','tap','guess'],0]
+  ];
+  var gi=0,gapFirst=0,gapMissed=false;
+  function drawGap(){
+    var g=GAPS[gi];
+    gapMissed=false;
+    $('#gap-n').textContent=(gi+1)+' of '+GAPS.length;
+    $('#gap-q').textContent=g[0];
+    $('#gap-next').hidden=true;$('#gap-reset').hidden=true;
+    var box=$('#gap-choice');
+    choice(box,g[1],g[2],
+      'Yes! '+g[0].replace('___',g[1][g[2]])+' ',
+      'Not yet. Read the sentence again. Try another word.',
+      function(){
+        if(!gapMissed)gapFirst++;
+        $('#gap-q').textContent=g[0].replace('___',g[1][g[2]]);
+        if(gi<GAPS.length-1){$('#gap-next').hidden=false}
+        else{
+          $('.fb',box).textContent='Great job! '+gapFirst+' of '+GAPS.length+' right on the first try.';
+          $('#gap-reset').hidden=false;
+        }
+      },true);
+    $$('.opts button',box).forEach(function(b){b.addEventListener('click',function(){if(!b.classList.contains('ok'))gapMissed=true})});
+  }
+  $('#gap-next').onclick=function(){gi++;drawGap()};
+  $('#gap-reset').onclick=function(){gi=0;gapFirst=0;drawGap()};
+
+  /* ---------- reading ---------- */
+  var KW=[].concat.apply([],ALL).map(function(d){return d.w.toLowerCase()}).sort(function(a,b){return b.length-a.length});
+  var rx=new RegExp('\\b(Robo Walk|Star Quiz|Safe Pass|Scam Spotter|Tablet Helper)\\b|\\b('+KW.join('|')+')s?\\b|\\b(corner|background)\\b','gi');
+  function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+  var walker=document.createTreeWalker($('#reading-text'),NodeFilter.SHOW_TEXT,null);
+  var tnodes=[];while(walker.nextNode())tnodes.push(walker.currentNode);
+  tnodes.forEach(function(n){
+    if(n.nodeValue.search(rx)<0)return;
+    var sp=document.createElement('span');
+    sp.innerHTML=esc(n.nodeValue).replace(rx,function(m,o,t){
+      if(o)return '<mark class="ow">'+m+'</mark>';
+      if(t)return '<mark class="tw">'+m+'</mark>';
+      return '<mark class="nw">'+m+'</mark>';
+    });
+    n.parentNode.replaceChild(sp,n);
+  });
+  function toggleBtn(btn,target,cls){
+    btn.onclick=function(){var on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',on);target.classList.toggle(cls,on)};
+  }
+  toggleBtn($('#hl-btn'),$('#reading-card'),'hl-on');
+  toggleBtn($('#ow-btn'),$('#reading-card'),'ow-on');
+  toggleBtn($('#nw-btn'),$('#reading-card'),'nw-on');
+
+  /* which app: find the detail */
+  var WA=[
+    ['Which page has a Reset button?',['Scam Spotter','Robo Walk','Star Quiz'],0,'It says: There is also a Reset button.'],
+    ['Which game says Try again?',['Safe Pass','Star Quiz','Tablet Helper'],0,'It says: If you are wrong, the game says Try again.'],
+    ['Which page has green text?',['Tablet Helper','Safe Pass','Robo Walk'],0,'It says: The text is green.'],
+    ['Which game is about animals?',['Star Quiz','Scam Spotter','Safe Pass'],0,'It says: Star Quiz is a quiz game about animals.']
+  ];
+  $('#wa-list').innerHTML=WA.map(function(q,i){
+    return '<li class="q"><p class="qt"><span class="qn">'+(i+1)+'</span>'+q[0]+'</p><div id="wa'+(i+1)+'"></div></li>';
+  }).join('');
+  WA.forEach(function(q,i){
+    choice($('#wa'+(i+1)),q[1],q[2],'Yes! '+q[3],'Not yet. Look for the detail in the text. Read it again.',null,true);
+  });
+
+  /* questions */
+  var Q=[
+    {t:'True or false? Robo Walk has a Stop button. Correct the sentence if it is false.',
+     o:['True','False'],ok:1,
+     r:'Yes! It is false. Robo Walk has a Go button.',
+     w:'Not yet. Read the first description again. Which button does Robo Walk have?',
+     a:'False. Robo Walk has a Go button.'},
+    {t:'True or false? In Star Quiz, the right button adds one point. Correct the sentence if it is false.',
+     o:['True','False'],ok:0,
+     r:'Yes! When you click the right button, the game adds one point.',
+     w:'Not yet. Read the second description again.',
+     a:'True.'},
+    {t:'What happens when you click the red button in Scam Spotter?',
+     o:['The warning words turn red','The message goes away','The page turns green'],ok:0,
+     r:'Yes! The warning words turn red.',
+     w:'Not yet. Read the fourth description again. Look for the red button.',
+     a:'The warning words turn red.'},
+    {t:'How many steps does the robot walk in Robo Walk?',
+     o:['Two steps','Three steps','Four steps'],ok:1,
+     r:'Yes! The robot walks three steps to the door.',
+     w:'Not yet. Read the first description again. Look for the number.',
+     a:'Three steps.'},
+    {t:'In Star Quiz, “right” means:',
+     o:['(a) correct','(b) not left','(c) loud'],ok:0,
+     r:'Yes! The right button is the correct answer.',
+     w:'Not yet. Read the sentence again: When you click the right button, the game says Right!',
+     a:'(a) correct.'}
+  ];
+  $('#qlist').innerHTML=Q.map(function(q,i){
+    return '<li class="q"><p class="qt"><span class="qn">'+(i+1)+'</span>'+q.t+'</p>'+
+      '<div id="qc'+(i+1)+'"></div>'+
+      '<div class="ctrls"><button class="btn ghost sm" type="button" data-reveal="a'+(i+1)+'">Show answer</button></div>'+
+      '<p class="ans" id="a'+(i+1)+'" hidden>'+q.a+'</p></li>';
+  }).join('');
+  Q.forEach(function(q,i){choice($('#qc'+(i+1)),q.o,q.ok,q.r,q.w,null,false)});
+  $('#all-ans').onclick=function(){
+    var els=$$('.ans').filter(function(a){return a.id!=='main'});
+    var open=els.some(function(a){return a.hidden});
+    els.forEach(function(a){a.hidden=!open});
+    $$('[data-reveal]').forEach(function(b){if(b.dataset.reveal!=='main')b.textContent=open?'Hide answer':'Show answer'});
+    this.textContent=open?'Hide all answers':'Show all answers';
+  };
+
+  /* write 40 words: counter and safety check. Text stays on this page. */
+  function countWords(t){var m=t.trim().match(/\S+/g);return m?m.length:0}
+  $('#wr').addEventListener('input',function(){
+    var t=this.value,n=countWords(t),c=$('#wcount'),m=$('#wsafe');
+    c.textContent=n+' words. Aim for 35 to 45.';
+    c.classList.toggle('good',n>=35&&n<=45);
+    var bad=/@|\d{4,}|https?:|www\.|\bmy (password|address|phone number|email|school|name) is\b/i.test(t);
+    m.classList.toggle('warn',bad);
+    m.textContent=t.trim()?(bad?'Take out names, emails, numbers, links and real passwords.':'No personal details found. Your teacher checks first.'):'';
+  });
+
+  /* ---------- build ---------- */
+  var GROUPS=[
+    {v2:['Stop button','the Stop button','stops the robot'],
+     v3:['message','says Try again when I click the wrong button']},
+    {v2:['Reset button','the Reset button','puts the robot back at the start'],
+     v3:['text','is bigger and easy to read']},
+    {v2:['score box','the right button','adds one point'],
+     v3:['button','is big and has a clear word']}
+  ];
+  var g=0;
+  var ids2=['v2a','v2b','v2c'],ids3=['v3a','v3b'];
+  function val(v){return v&&v.trim()?v.trim():'___'}
+  function compose(){
+    var b=GROUPS[g].v2,c=GROUPS[g].v3;
+    $('#out2').textContent='Add a '+val(b[0])+'. When I click '+val(b[1])+', it '+val(b[2])+'.';
+    $('#out3').textContent='Change the '+val(c[0])+' so it '+val(c[1])+'.';
+    safe('out2','safe2');safe('out3','safe3');
+  }
+  function safe(outId,msgId){
+    var t=$('#'+outId).textContent,m=$('#'+msgId),bad=/@|\d{4,}|https?:|www\.|\bmy (password|address|phone number|email|school|name) is\b/i.test(t);
+    m.classList.toggle('warn',bad);
+    m.textContent=bad?'Take out names, emails, numbers, links and real passwords.':'No personal details found. Your teacher checks first.';
+  }
+  function loadGroup(){
+    ids2.forEach(function(id,i){$('#'+id).value=GROUPS[g].v2[i]});
+    ids3.forEach(function(id,i){$('#'+id).value=GROUPS[g].v3[i]});
+    compose();
+  }
+  ids2.forEach(function(id,i){$('#'+id).addEventListener('input',function(){GROUPS[g].v2[i]=this.value;compose()})});
+  ids3.forEach(function(id,i){$('#'+id).addEventListener('input',function(){GROUPS[g].v3[i]=this.value;compose()})});
+  seg($('#groups'),'g',function(v){g=+v;loadGroup()});
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-copy]');if(!b)return;
+    var pre=$('#'+b.dataset.copy),txt=pre.textContent,old=b.textContent;
+    function fallback(){var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+    try{navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent=old},1200)},fallback)}catch(err){fallback()}
+  });
+  $('#checks').addEventListener('change',function(){
+    $('#ckcount').textContent=$$('input:checked',this).length+' of 4 checked';
+  });
+
+  /* ---------- wrap-up ---------- */
+  function drawPresenters(){
+    $('#presenters').innerHTML=names.map(function(_,i){
+      return '<button class="btn ghost" type="button" data-t="60" data-l="'+esc(label(i))+'">'+esc(label(i))+' · 60 seconds</button>';
+    }).join('');
+  }
+  function drawRecap(){
+    var t=totalStars();
+    $('#recap').textContent='The class got '+t+' stars in the warm-up. Great teamwork!';
+    drawPresenters();
+  }
+
+  /* ---------- start ---------- */
+  buildTeams();drawStars();drawR1();drawClues();drawGap();loadGroup();drawClock();
+  show(location.hash.slice(1));
+})();
+</script>
+
+</body>
+</html>
