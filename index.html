@@ -1,0 +1,276 @@
+<title>TechSpark Tech English</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a sticky console like the lessons, then a code card beside an 8-week map; a code opens the lesson in a frame.
+   Tokens are the same as lessons 2 to 8. No data is sent anywhere; only the list of opened weeks is kept on this device. */
+:root{
+  color-scheme:light;
+  --bg:#F3F6FC; --surface:#FFFFFF; --ink:#0E1B33; --muted:#52617D; --line:#D3DCEC; --soft:#E8EEF9;
+  --warm:#D8431F; --on-warm:#FFFFFF;
+  --words:#2457E6; --on-words:#FFFFFF;
+  --read:#137A55; --on-read:#FFFFFF;
+  --build:#6A4AE0; --on-build:#FFFFFF;
+  --wrap:#F0A400; --on-wrap:#1A1300;
+  --now:#2457E6; --on-now:#FFFFFF;
+  --ok:#137A55; --bad:#C23B22;
+  --display:'Trebuchet MS','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --body:'Segoe UI','Helvetica Neue',Arial,system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0B1426; --surface:#142239; --ink:#EAF0FF; --muted:#9DABC8; --line:#2A3B5B; --soft:#1B2C47;
+    --warm:#FF7C5C; --on-warm:#1B0A04;
+    --words:#82A4FF; --on-words:#071230;
+    --read:#3FD59B; --on-read:#04170F;
+    --build:#AA94FF; --on-build:#130A33;
+    --wrap:#FFC443; --on-wrap:#1A1300;
+    --now:#82A4FF; --on-now:#071230;
+    --ok:#3FD59B; --bad:#FF8A72;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B1426; --surface:#142239; --ink:#EAF0FF; --muted:#9DABC8; --line:#2A3B5B; --soft:#1B2C47;
+  --warm:#FF7C5C; --on-warm:#1B0A04;
+  --words:#82A4FF; --on-words:#071230;
+  --read:#3FD59B; --on-read:#04170F;
+  --build:#AA94FF; --on-build:#130A33;
+  --wrap:#FFC443; --on-wrap:#1A1300;
+  --now:#82A4FF; --on-now:#071230;
+  --ok:#3FD59B; --bad:#FF8A72;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* console */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none;width:34px;height:34px}
+.brand div{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.b1{font:600 17px var(--display)}
+.b2{font-size:14px;color:var(--muted)}
+.draft{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1.5px dashed var(--muted);color:var(--muted);border-radius:6px;padding:2px 7px}
+.btn{font:600 17px var(--display);background:var(--c,var(--now));color:var(--on,var(--on-now));border:2px solid var(--c,var(--now));border-radius:12px;padding:8px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{font-size:15px;padding:5px 12px}
+
+/* home */
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 36px;align-items:start;padding-block:34px 24px}
+.kicker{display:inline-block;font:500 13px var(--mono);letter-spacing:.07em;text-transform:uppercase;background:var(--words);color:var(--on-words);border-radius:999px;padding:3px 12px;margin-bottom:14px}
+.intro h1{font-size:clamp(36px,5.2vw,58px);margin-bottom:14px}
+.intro .lead{font-size:20px;max-width:34ch}
+.viet{font-size:15px;color:var(--muted);margin-top:12px;max-width:44ch}
+.codecard{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:20px 20px 22px;margin-top:24px;border-top:6px solid var(--now)}
+.codecard h2{font-size:24px;margin-bottom:4px}
+.codecard label{display:block;font-weight:700;margin:10px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#code{flex:1 1 180px;min-width:0;font:600 26px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+#code:focus-visible{border-color:var(--now);outline-offset:0}
+#code.bad{border-color:var(--bad)}
+.msg{min-height:3.2em;margin-top:10px;font-weight:700;line-height:1.35}
+.msg.try{color:var(--bad)}
+.msg.good{color:var(--ok)}
+.msg small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+
+.map h2{font-size:26px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px 14px;border-top:6px solid var(--c)}
+.tile .wk{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 13px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.tile h3{font-size:21px;overflow-wrap:anywhere}
+.tile p{font-size:16px;color:var(--muted);line-height:1.35}
+.tile .state{display:inline-flex;align-items:center;gap:6px}
+.tile svg{width:18px;height:18px;flex:none}
+.tile svg *{stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tile.open{background:color-mix(in srgb,var(--c) 14%,var(--surface));border-color:var(--c)}
+.tile.open .wk{color:var(--ink)}
+.tile .btn{margin-top:auto;align-self:flex-start;background:var(--c);border-color:var(--c);color:var(--on)}
+.tile:not(.open) h3{opacity:.8}
+.c-warm{--c:var(--warm);--on:var(--on-warm)}
+.c-words{--c:var(--words);--on:var(--on-words)}
+.c-read{--c:var(--read);--on:var(--on-read)}
+.c-build{--c:var(--build);--on:var(--on-build)}
+.c-wrap{--c:var(--wrap);--on:var(--on-wrap)}
+.forget{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:15px}
+
+/* lesson view */
+.lesson-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:10px}
+.lesson-bar .ttl{display:flex;flex-direction:column;line-height:1.2;min-width:0;flex:1 1 200px}
+.lesson-bar .ttl b{font:600 19px var(--display)}
+.lesson-bar .ttl span{font-size:14px;color:var(--muted)}
+#frame{display:block;width:100%;height:calc(100vh - 74px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - 74px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:520px;border:0;background:var(--bg)}
+
+footer{padding-block:20px 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer p+p{margin-top:4px}
+
+@media (max-width:860px){
+  .home{grid-template-columns:minmax(0,1fr);padding-block:22px 16px}
+}
+@media (max-width:520px){
+  body{font-size:17px}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  #code{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar" id="bar-home">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--now)"/><path d="M22 6 11 23h8l-2 11 12-18h-8z" fill="var(--on-now)"/></svg>
+        <div><span class="b1">TechSpark Tech English</span><span class="b2">Course home</span></div>
+        <span class="draft" title="Draft for founder review">Draft</span>
+      </div>
+    </div>
+    <div class="lesson-bar" id="bar-lesson" hidden>
+      <a class="btn ghost sm" href="#home" id="back">← Home</a>
+      <div class="ttl"><b id="lt"></b><span id="ls"></span></div>
+      <a class="btn ghost sm" id="newtab" href="#home" target="_blank" rel="noopener">Open in a new tab</a>
+    </div>
+  </div>
+</header>
+
+<main id="home-view">
+  <div class="wrap">
+    <div class="home">
+      <section class="intro" aria-labelledby="h">
+        <span class="kicker">Ages 8–11 · 8 weeks</span>
+        <h1 id="h">Learn tech words. Make small apps.</h1>
+        <p class="lead">Your teacher gives you a course code for each week. Type it to open the lesson.</p>
+        <p class="viet">Ba mẹ lưu ý: mã khóa học do thầy cô gửi cho từng buổi. Bé chỉ dùng trang này khi có người lớn biết.</p>
+
+        <form class="codecard" id="form" autocomplete="off" novalidate>
+          <h2>Enter your course code</h2>
+          <label for="code">Course code</label>
+          <div class="row">
+            <input id="code" name="code" type="text" maxlength="12" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Your code" aria-describedby="msg">
+            <button class="btn" type="submit">Open lesson</button>
+          </div>
+          <p class="msg" id="msg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="map" aria-labelledby="m">
+        <h2 id="m">The 8 weeks</h2>
+        <div class="tiles" id="tiles"></div>
+        <div class="forget" id="forget" hidden>
+          <span>Weeks you opened stay open on this device.</span>
+          <button class="btn ghost sm" type="button" id="forget-btn">Close all weeks</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<main id="lesson-view" hidden>
+  <iframe id="frame" title="Lesson" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer"></iframe>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>TechSpark · Tech English · Draft for founder review</p>
+    <p>Never type your real name, password, address or photo on any website or in any prompt. Ask a grown-up if something looks strange.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var WEEKS=[
+    {t:'My Digital World',m:'Make a “My Device” page.',c:'warm'},
+    {t:'Apps and Instructions',m:'Make a “How to” page with a Next step button.',c:'words'},
+    {t:'Passwords and Privacy',m:'Make a “Safe or Not Safe?” quiz.',c:'read'},
+    {t:'Internet and Messages',m:'Make a “Spot the Scam” page.',c:'build'},
+    {t:'Computers Follow Steps',m:'Make a “Robot Steps” page.',c:'wrap'},
+    {t:'Smart Helpers',m:'Make an “Is It AI?” game.',c:'warm'},
+    {t:'Talking to AI',m:'Make “My Quiz Game” and keep a prompt log.',c:'words'},
+    {t:'Show What You Know',m:'Finish an app and show it to your family.',c:'read'}
+  ];
+  var KEY='techspark-tech-english-opened';
+  var opened={};
+  function $(s){return document.querySelector(s)}
+  try{var raw=localStorage.getItem(KEY);if(raw)JSON.parse(raw).forEach(function(n){if(n>=1&&n<=8)opened[n]=1})}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.keys(opened).map(Number)))}catch(e){}}
+  function weekFromCode(v){
+    var m=/^SPARK0([1-8])$/.exec(String(v).toUpperCase().replace(/[\s\-_.]/g,''));
+    return m?+m[1]:0;
+  }
+  var lockIc='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var openIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  function drawTiles(){
+    $('#tiles').innerHTML=WEEKS.map(function(w,i){
+      var n=i+1,on=!!opened[n];
+      return '<article class="tile c-'+w.c+(on?' open':'')+'">'+
+        '<div class="wk"><span>Week '+n+'</span><span class="state">'+(on?openIc+'Open':lockIc+'Locked')+'</span></div>'+
+        '<h3>'+w.t+'</h3><p>'+w.m+'</p>'+
+        (on?'<a class="btn sm" href="#lesson-'+n+'">Open week '+n+'</a>':'')+
+      '</article>';
+    }).join('');
+    $('#forget').hidden=!Object.keys(opened).length;
+  }
+  function msg(cls,text,small){
+    var m=$('#msg');m.className='msg '+cls;m.textContent=text;
+    if(small){var s=document.createElement('small');s.textContent=small;m.appendChild(s)}
+  }
+  var frame=$('#frame'),current=0;
+  function showHome(){
+    $('#home-view').hidden=false;$('#lesson-view').hidden=true;
+    $('#bar-home').hidden=false;$('#bar-lesson').hidden=true;
+    if(current){frame.src='about:blank';current=0}
+    document.title='TechSpark Tech English';
+  }
+  function showLesson(n){
+    var w=WEEKS[n-1];
+    $('#home-view').hidden=true;$('#lesson-view').hidden=false;
+    $('#bar-home').hidden=true;$('#bar-lesson').hidden=false;
+    $('#lt').textContent='Week '+n+' · '+w.t;
+    $('#ls').textContent='TechSpark Tech English';
+    $('#newtab').href='lessons/week'+n+'.html';
+    if(current!==n){frame.src='lessons/week'+n+'.html';current=n}
+    document.title='Week '+n+' · '+w.t;
+    window.scrollTo(0,0);
+  }
+  function route(){
+    var m=/^#lesson-([1-8])$/.exec(location.hash);
+    if(m&&opened[+m[1]])showLesson(+m[1]);
+    else{showHome();drawTiles()}
+  }
+  $('#form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var input=$('#code'),v=input.value.trim();
+    input.classList.remove('bad');
+    if(!v){msg('try','Type your code first.','Hãy nhập mã khóa học.');input.focus();return}
+    var n=weekFromCode(v);
+    if(!n){
+      input.classList.add('bad');
+      msg('try','That code does not match.','Kiểm tra lại chữ và số, hoặc hỏi thầy cô. Mã do thầy cô gửi.');
+      input.select();return;
+    }
+    opened[n]=1;save();
+    msg('good','Week '+n+' is open!');
+    input.value='';
+    if(location.hash==='#lesson-'+n)route();else location.hash='#lesson-'+n;
+  });
+  $('#code').addEventListener('input',function(){this.classList.remove('bad')});
+  $('#forget-btn').addEventListener('click',function(){
+    opened={};save();drawTiles();msg('','');
+  });
+  window.addEventListener('hashchange',route);
+  route();
+})();
+</script>
